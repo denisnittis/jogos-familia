@@ -1,22 +1,78 @@
 const JOGO = "forca";
 
-// Partes do boneco, na ordem em que aparecem a cada erro.
-const PARTES_BONECO = [
-  '<circle cx="140" cy="62" r="16" />',
-  '<line x1="140" y1="78" x2="140" y2="128" />',
-  '<line x1="140" y1="92" x2="118" y2="112" />',
-  '<line x1="140" y1="92" x2="162" y2="112" />',
-  '<line x1="140" y1="128" x2="122" y2="158" />',
-  '<line x1="140" y1="128" x2="158" y2="158" />',
-];
-const ROSTO_TRISTE =
-  '<g class="rosto"><line x1="133" y1="57" x2="137" y2="61" /><line x1="137" y1="57" x2="133" y2="61" />' +
-  '<line x1="143" y1="57" x2="147" y2="61" /><line x1="147" y1="57" x2="143" y2="61" />' +
-  '<path d="M134 70 q6 -5 12 0" /></g>';
+// ---------- Desenho da forca ----------
+// Cenário fixo: céu, morros, chão e a forca de madeira.
+const CENARIO_FORCA =
+  '<g class="fc-ceu"><circle cx="24" cy="22" r="1.6"/><circle cx="70" cy="44" r="1.2"/><circle cx="110" cy="12" r="1.4"/>' +
+  '<circle cx="128" cy="60" r="1.1"/><circle cx="226" cy="74" r="1.4"/><circle cx="14" cy="110" r="1.2"/><circle cx="214" cy="118" r="1.1"/></g>' +
+  '<g class="fc-lua"><circle cx="206" cy="34" r="14"/><circle class="cratera" cx="201" cy="30" r="3"/><circle class="cratera" cx="211" cy="40" r="2.2"/></g>' +
+  '<path class="fc-morro" d="M0 168 Q40 138 92 160 T190 146 T240 156 V210 H0z"/>' +
+  '<path class="fc-chao" d="M0 186 Q120 170 240 186 V210 H0z"/>' +
+  '<path class="fc-chao2" d="M0 199 Q120 190 240 199 V210 H0z"/>' +
+  '<g class="fc-tufo"><path d="M190 186l3-7 2 7 3-5 1 5"/><path d="M8 192l3-6 2 6 3-4 1 4"/><path d="M214 196l2-5 2 5 2-4 1 4"/></g>' +
+  '<g class="fc-madeira">' +
+  '<rect class="esc" x="24" y="186" width="8" height="12" rx="2"/><rect class="esc" x="124" y="186" width="8" height="12" rx="2"/>' +
+  '<rect class="esc" x="16" y="178" width="124" height="12" rx="3"/><rect class="clara" x="16" y="178" width="124" height="4" rx="2"/>' +
+  '<path class="veio" d="M46 184h18M84 184h24"/>' +
+  '<rect x="42" y="16" width="15" height="164" rx="3"/><rect class="esc" x="52" y="16" width="5" height="164"/>' +
+  '<path class="veio" d="M47 44v22M46 96v28M48 142v20"/>' +
+  '<path d="M57 60L92 26h11L57 71z"/>' +
+  '<rect x="34" y="13" width="146" height="14" rx="3"/><rect class="esc" x="34" y="23" width="146" height="4"/>' +
+  '<path class="veio" d="M70 18h26M120 18h20"/>' +
+  '<circle class="prego" cx="49" cy="20" r="2"/><circle class="prego" cx="172" cy="20" r="2"/><circle class="prego" cx="62" cy="64" r="1.8"/>' +
+  '</g>' +
+  '<g class="fc-corda"><path d="M160 27V90"/><path class="trama" d="M160 27V90"/><rect x="155" y="24" width="10" height="7" rx="2"/></g>';
 
-const ROSTO_FELIZ =
-  '<g class="rosto"><circle cx="134.5" cy="59" r="1.6" /><circle cx="145.5" cy="59" r="1.6" />' +
-  '<path d="M134 66 q6 5 12 0" /></g>';
+// Partes do personagem, na ordem em que aparecem a cada erro.
+const PARTES_BONECO = [
+  // 0 cabeça (o rosto muda conforme o jogo)
+  '<g class="fc-cabeca"><circle class="pele" cx="143" cy="72" r="4"/><circle class="pele" cx="177" cy="72" r="4"/>' +
+    '<circle class="pele" cx="160" cy="71" r="17"/>' +
+    '<path class="cabelo" d="M143 70Q142 52 160 52Q178 52 177 70Q173 61 166 60Q163 64 156 62Q149 61 143 70z"/>' +
+    '<circle class="bochecha" cx="150" cy="78" r="3"/><circle class="bochecha" cx="170" cy="78" r="3"/>ROSTO</g>',
+  // 1 corpo (camiseta e bermuda)
+  '<g class="fc-corpo"><rect class="pele" x="156" y="85" width="8" height="8" rx="2"/>' +
+    '<path class="bermuda" d="M146 124h28l1 11h-30z"/>' +
+    '<path class="camisa" d="M147 92Q160 88 173 92L176 128Q160 131 144 128z"/>' +
+    '<path class="gola" d="M154 91l6 7 6-7"/><path class="estrela" d="M160 106l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7z"/></g>',
+  // 2 braço esquerdo
+  '<g class="fc-braco"><path class="manga" d="M149 97Q139 106 133 120"/><circle class="pele" cx="132" cy="123" r="5"/></g>',
+  // 3 braço direito
+  '<g class="fc-braco"><path class="manga" d="M171 97Q181 106 187 120"/><circle class="pele" cx="188" cy="123" r="5"/></g>',
+  // 4 perna esquerda
+  '<g class="fc-perna"><path class="calca" d="M153 133L150 160"/><ellipse class="tenis" cx="147" cy="164" rx="7.5" ry="4.5"/></g>',
+  // 5 perna direita
+  '<g class="fc-perna"><path class="calca" d="M167 133L170 160"/><ellipse class="tenis" cx="173" cy="164" rx="7.5" ry="4.5"/></g>',
+];
+// Ordem de pintura: pernas atrás do corpo, braços na frente, cabeça por cima.
+const ORDEM_PINTURA = [4, 5, 1, 2, 3, 0];
+
+const OLHOS_ABERTOS =
+  '<circle class="olho" cx="154" cy="71" r="3.6"/><circle class="olho" cx="166" cy="71" r="3.6"/>' +
+  '<circle class="pupila" cx="154.6" cy="71.6" r="2"/><circle class="pupila" cx="166.6" cy="71.6" r="2"/>';
+
+function rostoForca(erros, estado) {
+  if (estado === "ganhou")
+    return '<path class="traco" d="M150 71q4-4 8 0M162 71q4-4 8 0"/><path class="boca-aberta" d="M153 78h14q-1 8-7 8t-7-8z"/>';
+  if (estado === "perdeu")
+    return '<path class="traco" d="M150 70q4 3 8 0M162 70q4 3 8 0"/><path class="traco" d="M154 82q6-5 12 0"/>' +
+      '<path class="lagrima" d="M152 74q-2 4 0 6q2-2 0-6z"/>';
+  if (erros >= 5)
+    return OLHOS_ABERTOS + '<path class="traco" d="M149 64l7 2M171 64l-7 2"/><ellipse class="boca-o" cx="160" cy="81" rx="3" ry="3.6"/>' +
+      '<path class="suor" d="M178 58q-3 5 0 7q3-2 0-7z"/>';
+  if (erros >= 3)
+    return OLHOS_ABERTOS + '<path class="traco" d="M150 65l6 1.5M170 65l-6 1.5"/><path class="traco" d="M154 81q3-2 6 0t6 0"/>';
+  return OLHOS_ABERTOS + '<path class="traco" d="M154 79q6 5 12 0"/>';
+}
+
+const CONFETES =
+  '<g class="fc-confete"><rect x="30" y="40" width="5" height="9" rx="1" fill="#ffc83d" transform="rotate(20 32 44)"/>' +
+  '<rect x="100" y="60" width="5" height="9" rx="1" fill="#ff5d7a" transform="rotate(-30 102 64)"/>' +
+  '<rect x="200" y="96" width="5" height="9" rx="1" fill="#34d1bf" transform="rotate(40 202 100)"/>' +
+  '<rect x="80" y="120" width="5" height="9" rx="1" fill="#b07cff" transform="rotate(-15 82 124)"/>' +
+  '<rect x="214" y="150" width="5" height="9" rx="1" fill="#ffc83d" transform="rotate(25 216 154)"/>' +
+  '<rect x="120" y="36" width="5" height="9" rx="1" fill="#34d1bf" transform="rotate(60 122 40)"/>' +
+  '<circle cx="66" cy="96" r="3" fill="#ff5d7a"/><circle cx="190" cy="60" r="3" fill="#ffc83d"/><circle cx="110" cy="150" r="3" fill="#5ea2ff"/></g>';
 
 const MAX_ERROS = PARTES_BONECO.length;
 const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -25,31 +81,37 @@ const TEMPO_LETRA_MS = 60 * 1000;
 const CORACAO =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.5 2.6C20.5 15.6 12 21 12 21z"/></svg>';
 
-// Desenha o cenário da forca com "erros" partes do boneco e as chances que restam.
-function desenharForca(el, erros) {
+// Desenha a forca com "erros" partes do personagem e as chances que restam.
+// estado: "jogando", "ganhou" ou "perdeu".
+function desenharForca(el, erros, estado = "jogando") {
   const n = Math.min(erros, MAX_ERROS);
-  if (el.dataset.erros === String(n)) return; // nada mudou
-  // só a parte nova aparece com animação
-  const anterior = Number(el.dataset.erros || 0);
-  const partes = PARTES_BONECO.slice(0, n).map((parte, i) =>
-    i >= anterior && n > anterior ? '<g class="nova">' + parte + "</g>" : parte
-  );
+  const chave = n + "-" + estado;
+  if (el.dataset.chave === chave) return; // nada mudou
+  const anterior = el.dataset.chave ? Number(el.dataset.erros || 0) : n; // 1ª vez: sem animação
+  const partes = ORDEM_PINTURA.filter((i) => i < n)
+    .map((i) => {
+      const parte = PARTES_BONECO[i].replace("ROSTO", rostoForca(n, estado));
+      return i >= anterior ? '<g class="nova">' + parte + "</g>" : parte;
+    })
+    .join("");
   const vidas = Array.from({ length: MAX_ERROS }, (_, i) =>
-    '<span class="vida' + (i >= MAX_ERROS - n ? " perdida" : "") + (i === MAX_ERROS - n && n > anterior ? " caiu" : "") + '">' + CORACAO + "</span>"
+    '<span class="vida' + (i >= MAX_ERROS - n ? " perdida" : "") + (i >= MAX_ERROS - n && i < MAX_ERROS - anterior ? " caiu" : "") + '">' + CORACAO + "</span>"
   ).join("");
+  el.dataset.chave = chave;
   el.dataset.erros = String(n);
   el.innerHTML =
-    '<svg viewBox="0 0 200 180" role="img" aria-label="Forca com ' + n + ' de ' + MAX_ERROS + ' erros">' +
-    '<g class="forca-ceu"><circle class="lua" cx="176" cy="28" r="10" /><circle cx="22" cy="24" r="1.6" />' +
-    '<circle cx="96" cy="40" r="1.3" /><circle cx="186" cy="70" r="1.4" /><circle cx="16" cy="92" r="1.2" />' +
-    '<circle cx="168" cy="110" r="1.2" /></g>' +
-    '<path class="forca-chao" d="M0 166 Q100 150 200 166 V180 H0z" />' +
-    '<g class="forca-poste"><line x1="22" y1="164" x2="104" y2="164" /><line x1="50" y1="164" x2="50" y2="15" />' +
-    '<line x1="46" y1="15" x2="146" y2="15" /><line x1="50" y1="45" x2="80" y2="15" /></g>' +
-    '<line class="forca-corda" x1="140" y1="15" x2="140" y2="46" />' +
-    '<g class="forca-boneco">' + partes.join("") + (n >= MAX_ERROS ? ROSTO_TRISTE : n > 0 ? ROSTO_FELIZ : "") + "</g>" +
+    '<svg viewBox="0 0 240 210" role="img" aria-label="Forca com ' + n + " de " + MAX_ERROS + ' erros">' +
+    CENARIO_FORCA +
+    '<g class="forca-boneco ' + estado + '">' + partes + '<ellipse class="fc-laco" cx="160" cy="91" rx="7" ry="3.5"/></g>' +
+    (estado === "ganhou" ? CONFETES : "") +
     "</svg>" +
     '<div class="forca-vidas" aria-label="' + (MAX_ERROS - n) + ' chances">' + vidas + "</div>";
+  // tremidinha a cada erro novo
+  if (n > anterior && estado === "jogando") {
+    el.classList.remove("tremeu");
+    void el.offsetWidth;
+    el.classList.add("tremeu");
+  }
 }
 
 // Mostra a palavra em quadradinhos, uma linha por palavra.
@@ -90,6 +152,98 @@ function renderizarPalavra(el, palavra, base, acertou, revelar) {
 function semAcento(texto) {
   return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
+
+/* ========================================================================
+   SONS (feitos no próprio navegador, sem arquivos)
+   ======================================================================== */
+
+let audioCtx = null;
+let somLigado = lerLocal("forca-som", "1") !== "0";
+
+// O celular só libera o áudio depois de um toque, então o AudioContext
+// é criado (ou destravado) no primeiro toque na tela.
+function prepararAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+document.addEventListener("pointerdown", prepararAudio);
+document.addEventListener("keydown", prepararAudio);
+
+// Uma nota com envelope curto. "freqPara" faz a nota escorregar.
+function nota(ctx, inicio, duracao, tipo, freq, volume, freqPara, filtro) {
+  const osc = ctx.createOscillator();
+  osc.type = tipo;
+  osc.frequency.setValueAtTime(freq, inicio);
+  if (freqPara) osc.frequency.exponentialRampToValueAtTime(freqPara, inicio + duracao);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, inicio);
+  g.gain.exponentialRampToValueAtTime(volume, inicio + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
+  let saida = osc;
+  if (filtro) {
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.value = filtro;
+    saida = osc.connect(f);
+  }
+  saida.connect(g).connect(ctx.destination);
+  osc.start(inicio);
+  osc.stop(inicio + duracao + 0.02);
+}
+
+// tipo: "acerto", "erro", "ganhou" ou "perdeu"
+function tocarSom(tipo) {
+  if (!somLigado) return;
+  const ctx = prepararAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.01;
+
+  if (tipo === "acerto") {
+    // plim-plim: duas notas alegres subindo
+    nota(ctx, t, 0.18, "triangle", 880, 0.35);
+    nota(ctx, t + 0.08, 0.28, "triangle", 1320, 0.3);
+    nota(ctx, t + 0.08, 0.28, "sine", 2640, 0.05);
+  } else if (tipo === "erro") {
+    // bonk: nota grave que despenca
+    nota(ctx, t, 0.28, "square", 240, 0.16, 90, 900);
+    nota(ctx, t, 0.2, "sine", 120, 0.35, 60);
+  } else if (tipo === "ganhou") {
+    // fanfarra: dó-mi-sol-dó, com brilho no final
+    [523, 659, 784].forEach((f, i) => nota(ctx, t + i * 0.11, 0.2, "triangle", f, 0.3));
+    nota(ctx, t + 0.33, 0.6, "triangle", 1047, 0.32);
+    nota(ctx, t + 0.33, 0.6, "sine", 2093, 0.06);
+    nota(ctx, t + 0.45, 0.4, "sine", 1568, 0.08);
+  } else if (tipo === "perdeu") {
+    // "uó-uó-uó-uóóó" de trombone triste
+    [392, 370, 349].forEach((f, i) => nota(ctx, t + i * 0.32, 0.3, "sawtooth", f, 0.14, null, 1200));
+    nota(ctx, t + 0.96, 0.9, "sawtooth", 330, 0.14, 300, 1000);
+  }
+}
+
+const ICONE_SOM_LIGADO =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICONE_SOM_DESLIGADO =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+
+function atualizarBotaoSom() {
+  const btn = document.getElementById("btnSom");
+  btn.innerHTML = somLigado ? ICONE_SOM_LIGADO : ICONE_SOM_DESLIGADO;
+  btn.title = somLigado ? "Desligar som" : "Ligar som";
+  btn.setAttribute("aria-label", btn.title);
+}
+
+document.getElementById("btnSom").addEventListener("click", () => {
+  somLigado = !somLigado;
+  salvarLocal("forca-som", somLigado ? "1" : "0");
+  atualizarBotaoSom();
+  if (somLigado) tocarSom("acerto");
+});
+atualizarBotaoSom();
 
 /* ========================================================================
    MODO SOLO
@@ -192,7 +346,8 @@ function chutarSolo(letra) {
   const botoes = elTeclado.querySelectorAll(".tecla");
   const botao = Array.from(botoes).find((b) => b.textContent === letra);
 
-  if (palavraBase.includes(letra)) {
+  const acertou = palavraBase.includes(letra);
+  if (acertou) {
     letrasCertas.add(letra);
     if (botao) botao.classList.add("certa");
   } else {
@@ -202,6 +357,8 @@ function chutarSolo(letra) {
   if (botao) botao.disabled = true;
 
   verificarFimSolo();
+  if (fimDeJogoSolo) tocarSom(acertou ? "ganhou" : "perdeu");
+  else tocarSom(acertou ? "acerto" : "erro");
   renderSolo();
 }
 
@@ -235,7 +392,8 @@ function desabilitarTecladoSolo() {
 }
 
 function renderSolo() {
-  desenharForca(elFigura, letrasErradas.size);
+  const estadoSolo = !fimDeJogoSolo ? "jogando" : letrasErradas.size >= MAX_ERROS ? "perdeu" : "ganhou";
+  desenharForca(elFigura, letrasErradas.size, estadoSolo);
   // Mostra a letra com acento assim que a letra sem acento for descoberta;
   // no fim do jogo mostra a palavra inteira.
   renderizarPalavra(elPalavra, palavraAtual, palavraBase, (l) => letrasCertas.has(l), fimDeJogoSolo);
@@ -461,12 +619,31 @@ function renderizarSala(sala) {
     rodada.status === "venceu" || rodada.status === "perdeu" ? "inline-block" : "none";
 }
 
+// Toca o som do que mudou desde a última vez que a rodada foi desenhada
+// (as mudanças chegam do Firebase para os dois jogadores).
+let ultimoSomOnline = null;
+function tocarSomOnline(rodada, numCertas, numErradas, souEscolhedor) {
+  const atual = { palavra: rodada.palavra, numCertas, numErradas, status: rodada.status };
+  const antes = ultimoSomOnline;
+  ultimoSomOnline = atual;
+  if (!antes || antes.palavra !== atual.palavra) return; // rodada nova ou primeira vez
+  if (atual.status !== antes.status && (atual.status === "venceu" || atual.status === "perdeu")) {
+    const adivinhadorGanhou = atual.status === "venceu";
+    tocarSom(adivinhadorGanhou !== souEscolhedor ? "ganhou" : "perdeu");
+  } else if (atual.numCertas > antes.numCertas) {
+    tocarSom("acerto");
+  } else if (atual.numErradas > antes.numErradas) {
+    tocarSom("erro");
+  }
+}
+
 function renderizarJogoOnline(sala, rodada, souEscolhedor) {
   const certas = rodada.letrasCertas || {};
   const erradas = rodada.letrasErradas || {};
   const numErradas =
     Object.keys(erradas).length + (rodada.dicaUsada ? 1 : 0) + (rodada.temposEsgotados || 0);
   const fimDeRodada = rodada.status === "venceu" || rodada.status === "perdeu";
+  tocarSomOnline(rodada, Object.keys(certas).length, numErradas, souEscolhedor);
 
   if (fimDeRodada) {
     pararTimerProximaLetra();
@@ -476,7 +653,11 @@ function renderizarJogoOnline(sala, rodada, souEscolhedor) {
     iniciarTimerProximaLetra();
   }
 
-  desenharForca(document.getElementById("figuraOnline"), numErradas);
+  desenharForca(
+    document.getElementById("figuraOnline"),
+    numErradas,
+    rodada.status === "venceu" ? "ganhou" : rodada.status === "perdeu" ? "perdeu" : "jogando"
+  );
   renderizarPalavra(
     document.getElementById("palavraOnline"),
     rodada.palavra,

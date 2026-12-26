@@ -418,8 +418,8 @@ h1, h2, h3, h4,
 .forca-figure {
   position: relative;
   display: block;
-  width: 260px;
-  max-width: 78vw;
+  width: 300px;
+  max-width: 82vw;
   margin: 4px auto 40px;
   padding: 0;
   border-radius: 22px;
@@ -434,71 +434,103 @@ h1, h2, h3, h4,
   border-radius: 22px;
 }
 
-.forca-ceu circle {
-  fill: #fff;
-  opacity: 0.75;
-}
+/* cenário */
+.fc-ceu circle { fill: #fff; opacity: 0.8; }
+.fc-lua circle { fill: #ffe9a8; }
+.fc-lua .cratera { fill: #f3d47e; }
+.fc-morro { fill: #0d2f86; opacity: 0.75; }
+.fc-chao { fill: #2fbf71; }
+.fc-chao2 { fill: #23a25e; }
+.fc-tufo path { fill: none; stroke: #1d8f52; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fc-madeira rect,
+.fc-madeira path { fill: #c98245; }
+.fc-madeira .esc { fill: #a8652f; }
+.fc-madeira .clara { fill: #e0a466; }
+.fc-madeira .veio { fill: none; stroke: #a8652f; stroke-width: 1.6; stroke-linecap: round; }
+.fc-madeira .prego { fill: #6b3d1c; }
+.fc-corda path { fill: none; stroke: #ecd3a0; stroke-width: 5; stroke-linecap: round; }
+.fc-corda .trama { stroke: #c9a764; stroke-dasharray: 2 4; }
+.fc-corda rect { fill: #c9a764; }
+.fc-laco { fill: none; stroke: #ecd3a0; stroke-width: 4; }
 
-.forca-ceu .lua {
-  fill: #ffe9a8;
-  opacity: 1;
-}
-
-.forca-chao {
-  fill: #2fbf71;
-}
-
-.forca-poste line {
-  stroke: #d99a5b;
-  stroke-width: 8;
-  stroke-linecap: round;
-}
-
-.forca-corda {
-  stroke: #f1deb4;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.forca-boneco circle,
-.forca-boneco line,
-.forca-boneco path {
-  stroke: #fff;
-  stroke-width: 5;
-  stroke-linecap: round;
-  fill: none;
-}
+/* personagem */
+.forca-boneco .pele { fill: #ffd2a6; }
+.forca-boneco .cabelo { fill: #5a3420; }
+.forca-boneco .bochecha { fill: #ff9e9e; opacity: 0.75; }
+.forca-boneco .olho { fill: #fff; }
+.forca-boneco .pupila { fill: #1b2340; }
+.forca-boneco .traco { fill: none; stroke: #6b2a1a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.forca-boneco .boca-aberta { fill: #8a2a2a; }
+.forca-boneco .boca-o { fill: #8a2a2a; }
+.forca-boneco .lagrima,
+.forca-boneco .suor { fill: #7fd3ff; }
+.forca-boneco .camisa { fill: #ff5d6c; }
+.forca-boneco .gola { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.forca-boneco .estrela { fill: #ffc83d; }
+.forca-boneco .bermuda { fill: #2f4fb8; }
+.forca-boneco .manga { fill: none; stroke: #ff5d6c; stroke-width: 9; stroke-linecap: round; }
+.forca-boneco .calca { fill: none; stroke: #2f4fb8; stroke-width: 10; stroke-linecap: round; }
+.forca-boneco .tenis { fill: #1b2340; }
 
 .forca-boneco .nova {
-  animation: forca-aparece 0.4s ease-out;
+  animation: forca-aparece 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
   transform-box: fill-box;
   transform-origin: center;
-}
-
-.forca-boneco .rosto {
-  animation: forca-aparece 0.4s ease-out;
-}
-
-.forca-boneco .rosto line,
-.forca-boneco .rosto path,
-.forca-boneco .rosto circle {
-  stroke: #0f2557;
-  stroke-width: 2.5;
-}
-
-.forca-boneco .rosto circle {
-  fill: #0f2557;
-  stroke-width: 0;
-}
-
-.forca-boneco circle {
-  fill: #ffcf6e;
 }
 
 @keyframes forca-aparece {
   from {
     opacity: 0;
-    transform: scale(0.6);
+    transform: scale(0.4);
+  }
+}
+
+/* perdeu: o boneco fica balançando na corda; ganhou: dá pulinhos */
+.forca-boneco.perdeu {
+  transform-box: view-box;
+  transform-origin: 160px 27px;
+  animation: fc-balanca 2.4s ease-in-out infinite;
+}
+
+.forca-boneco.ganhou {
+  animation: fc-pula 0.9s ease-in-out infinite;
+}
+
+@keyframes fc-balanca {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+@keyframes fc-pula {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.fc-confete {
+  animation: fc-confete 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes fc-confete {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(4px); }
+}
+
+.forca-figure.tremeu svg {
+  animation: fc-treme 0.35s ease-in-out;
+}
+
+@keyframes fc-treme {
+  20% { transform: translateX(-5px) rotate(-1deg); }
+  50% { transform: translateX(5px) rotate(1deg); }
+  80% { transform: translateX(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forca-boneco.perdeu,
+  .forca-boneco.ganhou,
+  .fc-confete,
+  .forca-figure.tremeu svg {
+    animation: none;
   }
 }
 
@@ -1536,7 +1568,7 @@ h1, h2, h3, h4,
   }
 
   .forca-figure {
-    width: 220px;
+    width: 250px;
   }
 
   .teclado {
@@ -1702,4 +1734,17 @@ h1, h2, h3, h4,
   flex: 1;
   padding: 12px 10px;
   font-size: 1rem;
+}
+
+/* ---------- Botão de som ---------- */
+.btn-som {
+  display: inline-grid;
+  place-items: center;
+  padding: 7px 10px;
+}
+
+.btn-som svg {
+  display: block;
+  width: 20px;
+  height: 20px;
 }
