@@ -1,118 +1,7 @@
 const JOGO = "forca";
 
-// ---------- Desenho da forca ----------
-// Cenário fixo: céu, morros, chão e a forca de madeira.
-const CENARIO_FORCA =
-  '<g class="fc-ceu"><circle cx="24" cy="22" r="1.6"/><circle cx="70" cy="44" r="1.2"/><circle cx="110" cy="12" r="1.4"/>' +
-  '<circle cx="128" cy="60" r="1.1"/><circle cx="226" cy="74" r="1.4"/><circle cx="14" cy="110" r="1.2"/><circle cx="214" cy="118" r="1.1"/></g>' +
-  '<g class="fc-lua"><circle cx="206" cy="34" r="14"/><circle class="cratera" cx="201" cy="30" r="3"/><circle class="cratera" cx="211" cy="40" r="2.2"/></g>' +
-  '<path class="fc-morro" d="M0 168 Q40 138 92 160 T190 146 T240 156 V210 H0z"/>' +
-  '<path class="fc-chao" d="M0 186 Q120 170 240 186 V210 H0z"/>' +
-  '<path class="fc-chao2" d="M0 199 Q120 190 240 199 V210 H0z"/>' +
-  '<g class="fc-tufo"><path d="M190 186l3-7 2 7 3-5 1 5"/><path d="M8 192l3-6 2 6 3-4 1 4"/><path d="M214 196l2-5 2 5 2-4 1 4"/></g>' +
-  '<g class="fc-madeira">' +
-  '<rect class="esc" x="24" y="186" width="8" height="12" rx="2"/><rect class="esc" x="124" y="186" width="8" height="12" rx="2"/>' +
-  '<rect class="esc" x="16" y="178" width="124" height="12" rx="3"/><rect class="clara" x="16" y="178" width="124" height="4" rx="2"/>' +
-  '<path class="veio" d="M46 184h18M84 184h24"/>' +
-  '<rect x="42" y="16" width="15" height="164" rx="3"/><rect class="esc" x="52" y="16" width="5" height="164"/>' +
-  '<path class="veio" d="M47 44v22M46 96v28M48 142v20"/>' +
-  '<path d="M57 60L92 26h11L57 71z"/>' +
-  '<rect x="34" y="13" width="146" height="14" rx="3"/><rect class="esc" x="34" y="23" width="146" height="4"/>' +
-  '<path class="veio" d="M70 18h26M120 18h20"/>' +
-  '<circle class="prego" cx="49" cy="20" r="2"/><circle class="prego" cx="172" cy="20" r="2"/><circle class="prego" cx="62" cy="64" r="1.8"/>' +
-  '</g>' +
-  '<g class="fc-corda"><path d="M160 27V90"/><path class="trama" d="M160 27V90"/><rect x="155" y="24" width="10" height="7" rx="2"/></g>';
-
-// Partes do personagem, na ordem em que aparecem a cada erro.
-const PARTES_BONECO = [
-  // 0 cabeça (o rosto muda conforme o jogo)
-  '<g class="fc-cabeca"><circle class="pele" cx="143" cy="72" r="4"/><circle class="pele" cx="177" cy="72" r="4"/>' +
-    '<circle class="pele" cx="160" cy="71" r="17"/>' +
-    '<path class="cabelo" d="M143 70Q142 52 160 52Q178 52 177 70Q173 61 166 60Q163 64 156 62Q149 61 143 70z"/>' +
-    '<circle class="bochecha" cx="150" cy="78" r="3"/><circle class="bochecha" cx="170" cy="78" r="3"/>ROSTO</g>',
-  // 1 corpo (camiseta e bermuda)
-  '<g class="fc-corpo"><rect class="pele" x="156" y="85" width="8" height="8" rx="2"/>' +
-    '<path class="bermuda" d="M146 124h28l1 11h-30z"/>' +
-    '<path class="camisa" d="M147 92Q160 88 173 92L176 128Q160 131 144 128z"/>' +
-    '<path class="gola" d="M154 91l6 7 6-7"/><path class="estrela" d="M160 106l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7z"/></g>',
-  // 2 braço esquerdo
-  '<g class="fc-braco"><path class="manga" d="M149 97Q139 106 133 120"/><circle class="pele" cx="132" cy="123" r="5"/></g>',
-  // 3 braço direito
-  '<g class="fc-braco"><path class="manga" d="M171 97Q181 106 187 120"/><circle class="pele" cx="188" cy="123" r="5"/></g>',
-  // 4 perna esquerda
-  '<g class="fc-perna"><path class="calca" d="M153 133L150 160"/><ellipse class="tenis" cx="147" cy="164" rx="7.5" ry="4.5"/></g>',
-  // 5 perna direita
-  '<g class="fc-perna"><path class="calca" d="M167 133L170 160"/><ellipse class="tenis" cx="173" cy="164" rx="7.5" ry="4.5"/></g>',
-];
-// Ordem de pintura: pernas atrás do corpo, braços na frente, cabeça por cima.
-const ORDEM_PINTURA = [4, 5, 1, 2, 3, 0];
-
-const OLHOS_ABERTOS =
-  '<circle class="olho" cx="154" cy="71" r="3.6"/><circle class="olho" cx="166" cy="71" r="3.6"/>' +
-  '<circle class="pupila" cx="154.6" cy="71.6" r="2"/><circle class="pupila" cx="166.6" cy="71.6" r="2"/>';
-
-function rostoForca(erros, estado) {
-  if (estado === "ganhou")
-    return '<path class="traco" d="M150 71q4-4 8 0M162 71q4-4 8 0"/><path class="boca-aberta" d="M153 78h14q-1 8-7 8t-7-8z"/>';
-  if (estado === "perdeu")
-    return '<path class="traco" d="M150 70q4 3 8 0M162 70q4 3 8 0"/><path class="traco" d="M154 82q6-5 12 0"/>' +
-      '<path class="lagrima" d="M152 74q-2 4 0 6q2-2 0-6z"/>';
-  if (erros >= 5)
-    return OLHOS_ABERTOS + '<path class="traco" d="M149 64l7 2M171 64l-7 2"/><ellipse class="boca-o" cx="160" cy="81" rx="3" ry="3.6"/>' +
-      '<path class="suor" d="M178 58q-3 5 0 7q3-2 0-7z"/>';
-  if (erros >= 3)
-    return OLHOS_ABERTOS + '<path class="traco" d="M150 65l6 1.5M170 65l-6 1.5"/><path class="traco" d="M154 81q3-2 6 0t6 0"/>';
-  return OLHOS_ABERTOS + '<path class="traco" d="M154 79q6 5 12 0"/>';
-}
-
-const CONFETES =
-  '<g class="fc-confete"><rect x="30" y="40" width="5" height="9" rx="1" fill="#ffc83d" transform="rotate(20 32 44)"/>' +
-  '<rect x="100" y="60" width="5" height="9" rx="1" fill="#ff5d7a" transform="rotate(-30 102 64)"/>' +
-  '<rect x="200" y="96" width="5" height="9" rx="1" fill="#34d1bf" transform="rotate(40 202 100)"/>' +
-  '<rect x="80" y="120" width="5" height="9" rx="1" fill="#b07cff" transform="rotate(-15 82 124)"/>' +
-  '<rect x="214" y="150" width="5" height="9" rx="1" fill="#ffc83d" transform="rotate(25 216 154)"/>' +
-  '<rect x="120" y="36" width="5" height="9" rx="1" fill="#34d1bf" transform="rotate(60 122 40)"/>' +
-  '<circle cx="66" cy="96" r="3" fill="#ff5d7a"/><circle cx="190" cy="60" r="3" fill="#ffc83d"/><circle cx="110" cy="150" r="3" fill="#5ea2ff"/></g>';
-
-const MAX_ERROS = PARTES_BONECO.length;
 const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const TEMPO_LETRA_MS = 60 * 1000;
-
-const CORACAO =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.5 2.6C20.5 15.6 12 21 12 21z"/></svg>';
-
-// Desenha a forca com "erros" partes do personagem e as chances que restam.
-// estado: "jogando", "ganhou" ou "perdeu".
-function desenharForca(el, erros, estado = "jogando") {
-  const n = Math.min(erros, MAX_ERROS);
-  const chave = n + "-" + estado;
-  if (el.dataset.chave === chave) return; // nada mudou
-  const anterior = el.dataset.chave ? Number(el.dataset.erros || 0) : n; // 1ª vez: sem animação
-  const partes = ORDEM_PINTURA.filter((i) => i < n)
-    .map((i) => {
-      const parte = PARTES_BONECO[i].replace("ROSTO", rostoForca(n, estado));
-      return i >= anterior ? '<g class="nova">' + parte + "</g>" : parte;
-    })
-    .join("");
-  const vidas = Array.from({ length: MAX_ERROS }, (_, i) =>
-    '<span class="vida' + (i >= MAX_ERROS - n ? " perdida" : "") + (i >= MAX_ERROS - n && i < MAX_ERROS - anterior ? " caiu" : "") + '">' + CORACAO + "</span>"
-  ).join("");
-  el.dataset.chave = chave;
-  el.dataset.erros = String(n);
-  el.innerHTML =
-    '<svg viewBox="0 0 240 210" role="img" aria-label="Forca com ' + n + " de " + MAX_ERROS + ' erros">' +
-    CENARIO_FORCA +
-    '<g class="forca-boneco ' + estado + '">' + partes + '<ellipse class="fc-laco" cx="160" cy="91" rx="7" ry="3.5"/></g>' +
-    (estado === "ganhou" ? CONFETES : "") +
-    "</svg>" +
-    '<div class="forca-vidas" aria-label="' + (MAX_ERROS - n) + ' chances">' + vidas + "</div>";
-  // tremidinha a cada erro novo
-  if (n > anterior && estado === "jogando") {
-    el.classList.remove("tremeu");
-    void el.offsetWidth;
-    el.classList.add("tremeu");
-  }
-}
 
 // Mostra a palavra em quadradinhos, uma linha por palavra.
 // "acertou(letra)" diz se a letra (sem acento) já foi descoberta;
@@ -360,6 +249,7 @@ function chutarSolo(letra) {
   if (fimDeJogoSolo) tocarSom(acertou ? "ganhou" : "perdeu");
   else tocarSom(acertou ? "acerto" : "erro");
   renderSolo();
+  if (!fimDeJogoSolo) reagirForca(elFigura, acertou ? "acerto" : "erro");
 }
 
 function ehLetra(ch) {
@@ -622,6 +512,7 @@ function renderizarSala(sala) {
 // Toca o som do que mudou desde a última vez que a rodada foi desenhada
 // (as mudanças chegam do Firebase para os dois jogadores).
 let ultimoSomOnline = null;
+let reacaoOnlinePendente = null;
 function tocarSomOnline(rodada, numCertas, numErradas, souEscolhedor) {
   const atual = { palavra: rodada.palavra, numCertas, numErradas, status: rodada.status };
   const antes = ultimoSomOnline;
@@ -632,8 +523,10 @@ function tocarSomOnline(rodada, numCertas, numErradas, souEscolhedor) {
     tocarSom(adivinhadorGanhou !== souEscolhedor ? "ganhou" : "perdeu");
   } else if (atual.numCertas > antes.numCertas) {
     tocarSom("acerto");
+    reacaoOnlinePendente = "acerto";
   } else if (atual.numErradas > antes.numErradas) {
     tocarSom("erro");
+    reacaoOnlinePendente = "erro";
   }
 }
 
@@ -658,6 +551,10 @@ function renderizarJogoOnline(sala, rodada, souEscolhedor) {
     numErradas,
     rodada.status === "venceu" ? "ganhou" : rodada.status === "perdeu" ? "perdeu" : "jogando"
   );
+  if (reacaoOnlinePendente) {
+    reagirForca(document.getElementById("figuraOnline"), reacaoOnlinePendente);
+    reacaoOnlinePendente = null;
+  }
   renderizarPalavra(
     document.getElementById("palavraOnline"),
     rodada.palavra,

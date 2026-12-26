@@ -453,60 +453,126 @@ h1, h2, h3, h4,
 .fc-corda rect { fill: #c9a764; }
 .fc-laco { fill: none; stroke: #ecd3a0; stroke-width: 4; }
 
+.fc-madeira .degrau { fill: #a8652f; }
+.fc-corda .laco { fill: none; stroke: #ecd3a0; stroke-width: 4; }
+
 /* personagem */
-.forca-boneco .pele { fill: #ffd2a6; }
-.forca-boneco .cabelo { fill: #5a3420; }
-.forca-boneco .bochecha { fill: #ff9e9e; opacity: 0.75; }
-.forca-boneco .olho { fill: #fff; }
-.forca-boneco .pupila { fill: #1b2340; }
-.forca-boneco .traco { fill: none; stroke: #6b2a1a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.forca-boneco .boca-aberta { fill: #8a2a2a; }
-.forca-boneco .boca-o { fill: #8a2a2a; }
-.forca-boneco .lagrima,
-.forca-boneco .suor { fill: #7fd3ff; }
-.forca-boneco .camisa { fill: #ff5d6c; }
-.forca-boneco .gola { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.forca-boneco .estrela { fill: #ffc83d; }
-.forca-boneco .bermuda { fill: #2f4fb8; }
-.forca-boneco .manga { fill: none; stroke: #ff5d6c; stroke-width: 9; stroke-linecap: round; }
-.forca-boneco .calca { fill: none; stroke: #2f4fb8; stroke-width: 10; stroke-linecap: round; }
-.forca-boneco .tenis { fill: #1b2340; }
-
-.forca-boneco .nova {
-  animation: forca-aparece 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
-  transform-box: fill-box;
-  transform-origin: center;
+.heroi {
+  transition: transform 0.9s ease-in-out;
 }
 
-@keyframes forca-aparece {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
+.heroi.sem-transicao {
+  transition: none;
 }
 
-/* perdeu: o boneco fica balançando na corda; ganhou: dá pulinhos */
-.forca-boneco.perdeu {
-  transform-box: view-box;
-  transform-origin: 160px 27px;
+.heroi .contorno,
+.heroi .camisa,
+.heroi .bermuda {
+  stroke: #1b2340;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.heroi .sombra { fill: rgba(5, 20, 70, 0.3); }
+.heroi .pele { fill: #ffd2a6; }
+.heroi .cabelo { fill: #5a3420; stroke: #1b2340; stroke-width: 1.6; stroke-linejoin: round; }
+.heroi .bochecha { fill: #ff9e9e; opacity: 0.8; }
+.heroi .vermelho { fill: #ff3b3b; opacity: 0; transition: opacity 0.2s; }
+.heroi .olho { fill: #fff; stroke: #1b2340; stroke-width: 1.2; }
+.heroi .pupila { fill: #1b2340; }
+.heroi .brilho { fill: #fff; }
+.heroi .traco { fill: none; stroke: #1b2340; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.heroi .traco.grosso { stroke-width: 2.4; }
+.heroi .boca { fill: #8a2a2a; stroke: #1b2340; stroke-width: 1.4; stroke-linejoin: round; }
+.heroi .lingua { fill: #ff7a8a; }
+.heroi .dentes { fill: #fff; }
+.heroi .contorno-fino { fill: none; stroke: #1b2340; stroke-width: 1.1; }
+.heroi .dentes.contorno-fino { fill: #fff; }
+.heroi .suor { fill: #7fd3ff; }
+.heroi .camisa { fill: #ff5d6c; }
+.heroi .estrela { fill: #ffc83d; }
+.heroi .bermuda { fill: #2f4fb8; }
+.heroi .manga { fill: none; stroke: #ff5d6c; stroke-width: 7; stroke-linecap: round; }
+.heroi .calca { fill: none; stroke: #2f4fb8; stroke-width: 7; stroke-linecap: round; }
+.heroi .tenis { fill: #1b2340; }
+.heroi .vapor { display: none; fill: #fff; }
+
+/* qual rosto e quais braços aparecem */
+.heroi .var { display: none; }
+.heroi.rosto-normal .f-normal,
+.heroi.rosto-preocupado .f-preocupado,
+.heroi.rosto-assustado .f-assustado,
+.heroi .b-normal { display: inline; }
+
+.heroi.reage-acerto .rosto,
+.heroi.reage-acerto .bracos,
+.heroi.reage-erro .rosto,
+.heroi.reage-erro .bracos,
+.heroi.ganhou .rosto,
+.heroi.ganhou .bracos,
+.heroi.perdeu .rosto,
+.heroi.perdeu .bracos { display: none; }
+
+.heroi.reage-acerto .f-feliz,
+.heroi.reage-acerto .b-feliz,
+.heroi.ganhou .f-feliz,
+.heroi.ganhou .b-feliz { display: inline; }
+
+.heroi.reage-erro .f-bravo,
+.heroi.reage-erro .b-bravo,
+.heroi.reage-erro .vapor { display: inline; }
+.heroi.reage-erro .vermelho { opacity: 0.35; }
+
+.heroi.perdeu .f-enforcado,
+.heroi.perdeu .b-enforcado { display: inline; }
+.heroi.perdeu .sombra { display: none; }
+
+/* movimentos */
+.heroi.andando .heroi-corpo { animation: fc-anda 0.3s ease-in-out 3; }
+.heroi.reage-acerto .heroi-corpo { animation: fc-pula 0.5s ease-out 2; }
+.heroi.ganhou .heroi-corpo { animation: fc-pula 0.6s ease-out infinite; }
+.heroi.reage-erro .heroi-corpo { animation: fc-bravo 0.4s ease-in-out 2; }
+.heroi.reage-erro .vapor { animation: fc-vapor 0.8s ease-out infinite; }
+.heroi.perdeu .heroi-corpo {
+  transform-origin: 0px -100px;
   animation: fc-balanca 2.4s ease-in-out infinite;
 }
-
-.forca-boneco.ganhou {
-  animation: fc-pula 0.9s ease-in-out infinite;
+.heroi.perdeu .cabeca {
+  transform-origin: 0px -36px;
+  transform: rotate(12deg);
 }
 
-@keyframes fc-balanca {
-  0%, 100% { transform: rotate(4deg); }
-  50% { transform: rotate(-4deg); }
+@keyframes fc-anda {
+  50% { transform: translateY(-4px) rotate(-3deg); }
 }
 
 @keyframes fc-pula {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.08, 0.92); }
+  50% { transform: translateY(-16px) scale(0.96, 1.04); }
 }
 
-.fc-confete {
+@keyframes fc-bravo {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px) scale(1.04, 0.96); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px) scale(1.04, 0.96); }
+  80% { transform: translateX(2px); }
+}
+
+@keyframes fc-vapor {
+  from { transform: translateY(4px); opacity: 1; }
+  to { transform: translateY(-6px); opacity: 0; }
+}
+
+@keyframes fc-balanca {
+  0%, 100% { transform: rotate(5deg); }
+  50% { transform: rotate(-5deg); }
+}
+
+.fc-confete { display: none; }
+.forca-figure.ganhou .fc-confete {
+  display: inline;
   animation: fc-confete 1.6s ease-in-out infinite alternate;
 }
 
@@ -520,17 +586,18 @@ h1, h2, h3, h4,
 }
 
 @keyframes fc-treme {
-  20% { transform: translateX(-5px) rotate(-1deg); }
-  50% { transform: translateX(5px) rotate(1deg); }
-  80% { transform: translateX(-3px); }
+  20% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .forca-boneco.perdeu,
-  .forca-boneco.ganhou,
-  .fc-confete,
+  .heroi { transition: none; }
+  .heroi .heroi-corpo,
+  .heroi .vapor,
+  .forca-figure.ganhou .fc-confete,
   .forca-figure.tremeu svg {
-    animation: none;
+    animation: none !important;
   }
 }
 
