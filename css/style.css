@@ -1465,152 +1465,672 @@ h1, h2, h3, h4,
 }
 
 /* ---------- Batalha Naval ---------- */
+.naval-card {
+  --cel: 32px;
+  --rot: 16px;
+}
+
+.naval-card .modo-jogo-select {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #edf2fc;
+  margin-bottom: 14px;
+}
+
+.naval-card .modo-jogo-select .btn {
+  padding: 8px 14px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.naval-card .modo-jogo-select .btn-secondary {
+  background: transparent;
+  box-shadow: none;
+  color: #5b6584;
+}
+
+/* tabuleiros */
 .naval-boards {
   display: flex;
   gap: 30px;
   justify-content: center;
+  align-items: flex-start;
   flex-wrap: wrap;
-  margin: 18px 0;
+  margin: 14px 0 10px;
 }
 
 .naval-coluna h4 {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
   color: #16357a;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   text-align: center;
 }
 
+.mar {
+  display: grid;
+  grid-template-columns: var(--rot) auto;
+  grid-template-rows: var(--rot) auto;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.mar-letras,
+.mar-numeros {
+  display: grid;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--cel) * 0.34);
+  color: #7d89ab;
+  place-items: center;
+}
+
+.mar-letras {
+  grid-column: 2;
+  grid-template-columns: repeat(10, var(--cel));
+  padding: 0 6px;
+}
+
+.mar-numeros {
+  grid-row: 2;
+  grid-template-rows: repeat(10, var(--cel));
+  padding: 6px 0;
+}
+
+.mar-agua {
+  position: relative;
+  grid-row: 2;
+  grid-column: 2;
+  padding: 6px;
+  border-radius: 16px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cpath d='M0 20c8 0 8-5 16-5s8 5 16 5 8-5 16-5 8 5 16 5' fill='none' stroke='%23ffffff' stroke-opacity='.1' stroke-width='2'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 30% 10%, #3fa2ff 0%, #1d6fe0 45%, #0f4bb0 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), 0 6px 0 #0b3a8f, 0 12px 22px rgba(10, 40, 110, 0.28);
+}
+
+.mar-navios,
 .naval-grid {
   display: grid;
-  grid-template-columns: repeat(10, 30px);
-  grid-template-rows: repeat(10, 30px);
-  gap: 2px;
-  background: #b8d8f0;
-  padding: 4px;
+  grid-template-columns: repeat(10, var(--cel));
+  grid-template-rows: repeat(10, var(--cel));
+}
+
+.mar-navios {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+}
+
+.naval-grid {
+  position: relative;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-size: var(--cel) var(--cel);
   border-radius: 8px;
 }
 
 .naval-cel {
-  width: 30px;
-  height: 30px;
-  background: #dceeff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  width: var(--cel);
+  height: var(--cel);
   padding: 0;
-}
-
-.naval-cel:hover:not(:disabled) {
-  filter: brightness(0.95);
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  display: grid;
+  place-items: center;
 }
 
 .naval-cel:disabled {
   cursor: default;
 }
 
-.naval-cel.navio {
-  background: #16357a;
+.mar.pode-atirar .naval-cel:not(:disabled) {
+  cursor: crosshair;
+}
+
+.mar.pode-atirar .naval-cel:not(:disabled):hover,
+.mar.pode-atirar .naval-cel:not(:disabled):focus-visible {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 2px #ffe14d;
+  outline: none;
 }
 
 .naval-cel.preview {
-  background: #9db8ff;
+  background: rgba(120, 255, 170, 0.4);
+  box-shadow: inset 0 0 0 2px #7dffb0;
 }
 
 .naval-cel.preview-invalido {
-  background: #ffb3b3;
+  background: rgba(255, 90, 110, 0.45);
+  box-shadow: inset 0 0 0 2px #ff8a9a;
 }
 
-.naval-cel.agua {
-  background: #7fb2da;
+/* navios desenhados (ilustrações do Google Flow) */
+.navio-sprite {
+  position: relative;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 3px 2px rgba(0, 20, 70, 0.45));
 }
 
-.naval-cel.acerto {
-  background: #ff6b6b;
+.navio-sprite img {
+  display: block;
+  width: calc(var(--cel) * var(--tam) - 4px);
+  height: calc(var(--cel) * var(--alt));
+  user-select: none;
 }
 
-.naval-cel.afundado {
-  background: #7a1f1f;
+.navio-sprite.v img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 
+.navio-sprite.afundado img {
+  filter: grayscale(0.7) brightness(0.72) sepia(0.35);
+}
+
+.naval-cel.acerto.afundada .marca {
+  width: 64%;
+  height: 64%;
+}
+
+.navio-sprite.afundado {
+  filter: none;
+  opacity: 0.9;
+}
+
+.navio-sprite.revelado {
+  opacity: 0.55;
+}
+
+/* marcas de tiro */
+.naval-cel .marca {
+  width: 78%;
+  height: 78%;
+  pointer-events: none;
+}
+
+.naval-cel.acerto .marca {
+  width: 92%;
+  height: 92%;
+  filter: drop-shadow(0 0 4px rgba(255, 150, 30, 0.9));
+  animation: fogo-brilho 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes fogo-brilho {
+  from { transform: scale(0.94) rotate(-4deg); }
+  to { transform: scale(1.04) rotate(4deg); }
+}
+
+.naval-cel.novo.agua .marca {
+  animation: splash 0.6s ease-out;
+}
+
+.naval-cel.novo.acerto .marca {
+  animation: explosao 0.55s cubic-bezier(0.2, 1.6, 0.4, 1), fogo-brilho 1.2s ease-in-out 0.55s infinite alternate;
+}
+
+.naval-cel.novo::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  animation: onda 0.7s ease-out forwards;
+  pointer-events: none;
+}
+
+.naval-cel.novo.acerto::after {
+  border-color: #ffd24a;
+}
+
+@keyframes splash {
+  0% { transform: scale(0.2); opacity: 0; }
+  60% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes explosao {
+  0% { transform: scale(0.1) rotate(-30deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes onda {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.3); opacity: 0; }
+}
+
+.mar.tremer .mar-agua {
+  animation: tremer 0.35s ease;
+}
+
+.mar.tremer-forte .mar-agua {
+  animation: tremer-forte 0.6s ease;
+}
+
+@keyframes tremer {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 1px); }
+  50% { transform: translate(3px, -1px); }
+  75% { transform: translate(-2px, 0); }
+}
+
+@keyframes tremer-forte {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  15% { transform: translate(-6px, 2px) rotate(-1deg); }
+  30% { transform: translate(6px, -2px) rotate(1deg); }
+  45% { transform: translate(-5px, 1px) rotate(-0.6deg); }
+  60% { transform: translate(4px, -1px) rotate(0.5deg); }
+  80% { transform: translate(-2px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .naval-cel .marca,
+  .naval-cel.novo::after,
+  .mar.tremer .mar-agua,
+  .mar.tremer-forte .mar-agua {
+    animation: none !important;
+  }
+}
+
+/* legenda e frota */
 .naval-legenda {
   display: flex;
-  gap: 16px;
+  gap: 18px;
   justify-content: center;
   flex-wrap: wrap;
   font-size: 0.85rem;
-  color: #666;
-  margin-top: 10px;
-}
-
-.naval-frota {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: 14px 0;
-}
-
-.naval-navio-btn {
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 2px solid #c5d6ff;
-  background: #fff;
   font-weight: 700;
-  cursor: pointer;
+  color: #5b6584;
+  margin-top: 6px;
 }
 
-.naval-navio-btn.selecionado {
-  background: #2f6bff;
-  color: #fff;
+.naval-legenda > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.naval-navio-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  text-decoration: line-through;
+.marca-legenda {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #1d6fe0;
 }
 
-.naval-aviso {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #16357a;
-  background: #eaf1ff;
-  border-radius: 10px;
-  padding: 8px 12px;
-  margin: 12px auto 0;
-  max-width: 420px;
+.marca-legenda svg {
+  width: 20px;
+  height: 20px;
 }
 
 .naval-frota-status {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 6px 10px;
   justify-content: center;
-  max-width: 320px;
-  margin: 8px auto 0;
-  font-size: 0.78rem;
+  align-items: center;
+  max-width: 340px;
+  margin: 10px auto 0;
 }
 
-.naval-frota-restam {
-  flex-basis: 100%;
-  text-align: center;
-  font-weight: 700;
-  color: #16357a;
+.frota-item {
+  position: relative;
+  display: inline-flex;
+  padding: 5px 7px;
+  border-radius: 9px;
+  background: #e6eefc;
 }
 
-.naval-frota-item {
-  background: #fff;
-  border: 1px solid #c5d6ff;
-  border-radius: 6px;
-  padding: 2px 6px;
+.frota-item img {
+  width: auto;
+  display: block;
 }
 
-.naval-frota-item.afundado {
+.frota-item.afundado img {
+  filter: grayscale(1) brightness(0.7);
   opacity: 0.45;
-  text-decoration: line-through;
+}
+
+.frota-item.afundado::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #e5384f;
+  transform: rotate(-8deg);
+}
+
+/* posicionamento */
+.naval-fala-linha {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 440px;
+  margin: 0 auto 6px;
+}
+
+.almirante-mini {
+  width: 54px;
+  height: 66px;
+  object-fit: cover;
+  object-position: top;
+  flex: none;
+}
+
+.naval-balao,
+.naval-fala {
+  position: relative;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: #fff8db;
+  border: 2px solid #ffd36b;
+  color: #6b4a00;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-align: left;
+}
+
+.naval-balao::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: #fff8db;
+  border-left: 2px solid #ffd36b;
+  border-bottom: 2px solid #ffd36b;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.naval-dica {
+  margin: 4px 0 8px;
+  font-weight: 700;
+  color: #5b6584;
+  font-size: 0.92rem;
+}
+
+.naval-frota {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 8px auto 10px;
+  max-width: 720px;
+}
+
+.naval-navio-btn {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto;
+  justify-items: center;
+  gap: 3px;
+  min-width: 108px;
+  padding: 8px 10px 7px;
+  border-radius: 14px;
+  border: 2px solid #dbe5fb;
+  background: #f5f8ff;
+  box-shadow: 0 3px 0 #dbe5fb;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.naval-navio-btn img {
+  height: 18px;
+  width: auto;
+  max-width: 96px;
+  object-fit: contain;
+}
+
+.navio-btn-nome {
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: #2a3558;
+}
+
+.navio-btn-tam {
+  display: flex;
+  gap: 3px;
+}
+
+.navio-btn-tam i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: #9db3e6;
+}
+
+.navio-btn-ok {
+  display: none;
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #22b573;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 900;
+  place-items: center;
+  box-shadow: 0 2px 0 #157a4b;
+}
+
+.naval-navio-btn.selecionado {
+  border-color: #2f6bff;
+  background: #eaf1ff;
+  box-shadow: 0 3px 0 #2f6bff;
+  transform: translateY(-2px);
+}
+
+.naval-navio-btn.selecionado .navio-btn-tam i {
+  background: #2f6bff;
+}
+
+.naval-navio-btn.colocado {
+  opacity: 0.6;
+}
+
+.naval-navio-btn.colocado .navio-btn-ok {
+  display: grid;
+}
+
+.naval-ferramentas {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.naval-ferramentas .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+}
+
+.naval-ferramentas svg {
+  width: 18px;
+  height: 18px;
+}
+
+.naval-aviso-erro {
+  min-height: 20px;
+  margin: 2px auto -6px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: #c41d3a;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.naval-aviso-erro.visivel {
+  opacity: 1;
+}
+
+.btn-grande {
+  font-size: 1.08rem;
+  padding: 12px 26px;
+}
+
+/* placar em duelo */
+.naval-duelo {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 10px;
+  max-width: 420px;
+  margin: 6px auto 4px;
+}
+
+.naval-emblema-wrap {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  color: #2f6bff;
+  filter: drop-shadow(0 3px 0 rgba(10, 40, 110, 0.25));
+}
+
+.naval-emblema-wrap.outro {
+  color: #f2682f;
+}
+
+.naval-emblema {
+  width: 100%;
+  height: 100%;
+}
+
+.duelo-jogador.com-almirante .duelo-avatar {
+  width: 92px;
+  height: 92px;
+  margin-top: -26px;
+  overflow: hidden;
+  border-radius: 0 0 14px 14px;
+}
+
+.duelo-avatar .almirante {
+  width: 92px;
+  height: 162px;
+  object-fit: contain;
+  object-position: top;
+  align-self: start;
+}
+
+.duelo-avatar .almirante.reage {
+  animation: robo-reage 0.5s ease;
+}
+
+.duelo-pips {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.duelo-pips i {
+  width: 12px;
+  height: 7px;
+  border-radius: 3px;
+  background: #d5dcec;
+}
+
+.duelo-pips i.vivo {
+  background: #2f9bff;
+}
+
+.duelo-restam {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #5b6584;
+}
+
+.naval-fala {
+  max-width: 420px;
+  margin: 8px auto 0;
+  text-align: center;
+}
+
+.naval-fala.nova {
+  animation: fala-pop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes fala-pop {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.naval-fala::before {
+  content: "";
+  position: absolute;
+  right: 22%;
+  top: -9px;
+  width: 14px;
+  height: 14px;
+  background: #fff8db;
+  border-left: 2px solid #ffd36b;
+  border-top: 2px solid #ffd36b;
+  transform: rotate(45deg);
+}
+
+.naval-card .status-msg {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  color: #2a3558;
+  margin: 12px auto 0;
+  font-size: 1.12rem;
+}
+
+.naval-card .status-msg.sua-vez {
+  color: #1a47c9;
+}
+
+.naval-card .status-msg.win,
+.naval-card .status-msg.lose {
+  display: inline-block;
+  padding: 7px 16px;
+  border-radius: 14px;
+}
+
+.naval-card .status-msg.win { color: #0f6b3c; background: #dcf7e8; box-shadow: 0 3px 0 #9fe0bd; }
+.naval-card .status-msg.lose { color: #a3173a; background: #ffe3ea; box-shadow: 0 3px 0 #ffb3c2; }
+
+.naval-aviso {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #16357a;
+  background: #eaf1ff;
+  border-radius: 12px;
+  padding: 6px 14px;
+  margin: 8px auto 0;
+}
+
+.naval-aviso.acerto { background: #fff0d6; color: #9a4a00; }
+.naval-aviso.afundou { background: #ffe1d6; color: #b02a0c; }
+
+.naval-fim-botoes {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
 }
 
 /* ---------- Stop ---------- */
@@ -1997,25 +2517,47 @@ h1, h2, h3, h4,
     width: 100%;
   }
 
+  .naval-card {
+    --cel: min(30px, calc((100vw - 92px) / 10));
+    --rot: 13px;
+  }
+
   .naval-boards {
-    gap: 18px;
+    gap: 16px;
   }
 
-  .naval-grid {
-    grid-template-columns: repeat(10, 7.6vw);
-    grid-template-rows: repeat(10, 7.6vw);
-    max-width: 320px;
+  /* no celular o mar do inimigo (onde se atira) vem primeiro e maior */
+  .coluna-minha {
+    order: 2;
   }
 
-  .naval-cel {
-    width: 7.6vw;
-    height: 7.6vw;
-    max-width: 30px;
-    max-height: 30px;
-    font-size: 0.7rem;
+  .coluna-minha .mar {
+    --cel: min(22px, calc((100vw - 92px) / 13));
+  }
+
+  .naval-card .modo-jogo-select {
+    display: flex;
+    width: 100%;
+  }
+
+  .naval-card .modo-jogo-select .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 6px;
+    font-size: 0.88rem;
   }
 
   .naval-navio-btn {
+    min-width: 0;
+    flex: 1 1 28%;
+    padding: 7px 6px 6px;
+  }
+
+  .navio-btn-nome {
+    font-size: 0.72rem;
+  }
+
+  .naval-ferramentas .btn {
     padding: 7px 10px;
     font-size: 0.85rem;
   }

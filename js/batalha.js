@@ -1,43 +1,28 @@
 const JOGO = "batalha";
 
+// "alt" é a altura do desenho do navio em relação à casa (as ilustrações
+// foram feitas no Google Flow, vistas de cima, com a proa para a direita).
 const FROTA = [
-  { id: "porta", nome: "Porta-Aviões", tamanho: 5 },
-  { id: "encouracado", nome: "Encouraçado", tamanho: 4 },
-  { id: "cruzador", nome: "Cruzador", tamanho: 3 },
-  { id: "submarino", nome: "Submarino", tamanho: 3 },
-  { id: "destroyer", nome: "Contratorpedeiro", tamanho: 2 },
+  { id: "porta", nome: "Porta-Aviões", tamanho: 5, alt: 0.7 },
+  { id: "encouracado", nome: "Encouraçado", tamanho: 4, alt: 0.64 },
+  { id: "cruzador", nome: "Cruzador", tamanho: 3, alt: 0.58 },
+  { id: "submarino", nome: "Submarino", tamanho: 3, alt: 0.52 },
+  { id: "destroyer", nome: "Contratorpedeiro", tamanho: 2, alt: 0.5 },
 ];
 
 const TAM_TABULEIRO = 10;
+const LETRAS = "ABCDEFGHIJ";
+const V_IMG = "?v=2";
+
+function imgNavio(id) {
+  return "img/batalha/navio-" + id + ".webp" + V_IMG;
+}
 
 /* ========================================================================
    SONS (gerados na hora com Web Audio, sem arquivos de áudio)
    ======================================================================== */
 
-let audioCtx = null;
-let somLigado = lerSomLigado();
-
-function lerSomLigado() {
-  try {
-    return localStorage.getItem("batalha-som") !== "0";
-  } catch (e) {
-    return true;
-  }
-}
-
-// O celular só libera o áudio depois de um toque na tela, então o
-// AudioContext é criado (ou destravado) no primeiro toque.
-function prepararAudio() {
-  if (!audioCtx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    audioCtx = new Ctx();
-  }
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  return audioCtx;
-}
-
-document.addEventListener("pointerdown", prepararAudio);
+const som = criarSons("batalha-som", "btnSom");
 
 // Ruído branco que passa por um filtro: é a base do "splash" e da explosão.
 function tocarRuido(ctx, inicio, duracao, filtro, freqDe, freqPara, volume) {
@@ -76,50 +61,46 @@ function tocarTom(ctx, inicio, duracao, tipo, freqDe, freqPara, volume) {
   osc.stop(inicio + duracao);
 }
 
-// tipo: "agua", "acerto" ou "afundou"
-function tocarSom(tipo) {
-  if (!somLigado) return;
-  const ctx = prepararAudio();
-  if (!ctx) return;
-  const t = ctx.currentTime + 0.01;
-
-  if (tipo === "agua") {
-    // tchibum: ruído agudo que vai ficando abafado, mais umas gotinhas
+const SONS_BATALHA = {
+  // tchibum: ruído agudo que vai ficando abafado, mais umas gotinhas
+  agua: (ctx, t) => {
     tocarRuido(ctx, t, 0.6, "lowpass", 3500, 300, 0.5);
     tocarTom(ctx, t + 0.05, 0.12, "sine", 900, 400, 0.15);
     tocarTom(ctx, t + 0.18, 0.1, "sine", 1100, 500, 0.08);
-  } else if (tipo === "acerto") {
-    // explosão: estalo + estrondo grave
+  },
+  // explosão: estalo + estrondo grave
+  acerto: (ctx, t) => {
     tocarRuido(ctx, t, 0.5, "lowpass", 2500, 120, 0.9);
     tocarTom(ctx, t, 0.45, "sine", 140, 40, 0.9);
-  } else if (tipo === "afundou") {
-    // explosão maior e o navio indo pro fundo
+  },
+  // explosão maior e o navio indo pro fundo
+  afundou: (ctx, t) => {
     tocarRuido(ctx, t, 0.9, "lowpass", 3000, 80, 1);
     tocarTom(ctx, t, 0.7, "sine", 160, 35, 1);
     tocarTom(ctx, t + 0.5, 1.3, "triangle", 420, 60, 0.25);
     tocarRuido(ctx, t + 0.6, 1.2, "bandpass", 900, 200, 0.25);
-  }
+  },
+  // navio encaixado no mar durante o posicionamento
+  colocar: (ctx, t) => {
+    tocarRuido(ctx, t, 0.25, "lowpass", 1400, 200, 0.3);
+    som.nota(ctx, t, 0.12, "triangle", 330, 0.25, 220);
+  },
+  girar: (ctx, t) => som.nota(ctx, t, 0.08, "triangle", 660, 0.18, 880),
+  erro: (ctx, t) => som.nota(ctx, t, 0.18, "square", 180, 0.12, 140, 900),
+  // corneta do almirante no começo da batalha
+  corneta: (ctx, t) => {
+    [392, 523, 659, 784].forEach((f, i) => som.nota(ctx, t + i * 0.12, 0.16, "sawtooth", f, 0.1, null, 2200));
+    som.nota(ctx, t + 0.48, 0.45, "sawtooth", 784, 0.12, null, 2200);
+  },
+};
+
+function tocarSom(tipo) {
+  if (SONS_BATALHA[tipo]) som.tocar(SONS_BATALHA[tipo]);
 }
 
 function somDoTiro(resultado, afundou) {
   tocarSom(afundou ? "afundou" : resultado === "acerto" ? "acerto" : "agua");
 }
-
-function atualizarBotaoSom() {
-  const btn = document.getElementById("btnSom");
-  btn.textContent = somLigado ? "🔊" : "🔇";
-  btn.title = somLigado ? "Desligar som" : "Ligar som";
-}
-
-document.getElementById("btnSom").addEventListener("click", () => {
-  somLigado = !somLigado;
-  try {
-    localStorage.setItem("batalha-som", somLigado ? "1" : "0");
-  } catch (e) {}
-  atualizarBotaoSom();
-  if (somLigado) tocarSom("agua");
-});
-atualizarBotaoSom();
 
 /* ========================================================================
    HELPERS GERAIS (usados tanto no modo CPU quanto Online)
@@ -222,8 +203,112 @@ function descreverTiro(quem, resultado, afundou) {
   return `🌊 ${quem === "Você" ? "Você errou" : quem + " errou"}: água!`;
 }
 
-// Mostra a frota com os navios afundados riscados. Em salas antigas (sem
-// ids) não dá pra saber o nome de cada navio, então a lista fica escondida.
+
+/* ========================================================================
+   DESENHO DO MAR (tabuleiros, navios e marcas de tiro)
+   ======================================================================== */
+
+const MARCA_AGUA =
+  '<svg class="marca marca-agua" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="2.5" opacity=".55"/><circle cx="20" cy="20" r="7.5" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/><circle cx="20" cy="20" r="3" fill="#fff"/></svg>';
+const MARCA_FOGO =
+  '<svg class="marca marca-fogo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l4.2 9.6 9.9-4.7-4.3 10 10.2 3.1-10.2 3.4 4.3 9.9-9.9-4.5L20 38l-4.2-9.7-9.9 4.5 4.3-9.9L0 19.4l10.2-3.1-4.3-10 9.9 4.7z" fill="#ffb020" stroke="#a3300e" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 10c3.5 4.2 6.5 7.4 6.5 11.5a6.5 6.5 0 0 1-13 0c0-2.6 1.4-4.2 2.8-5.6.2 2 1 3.2 2.3 3.6-.4-3.2.1-6.4 1.4-9.5z" fill="#ff4b1f"/><path d="M20 17.5c1.9 2.3 3.3 4 3.3 5.9a3.3 3.3 0 0 1-6.6 0c0-1.5.8-2.5 1.6-3.2.2 1 .6 1.5 1.2 1.7-.2-1.6 0-3 .5-4.4z" fill="#fff2a8"/></svg>';
+
+document.querySelectorAll(".marca-legenda").forEach((el) => {
+  el.innerHTML = el.dataset.marca === "agua" ? MARCA_AGUA : MARCA_FOGO;
+});
+
+// Os navios de um mapa {celula: id}, com posição e orientação.
+function naviosDoMapa(navios) {
+  const grupos = agruparNavios(navios);
+  return Object.keys(grupos).map((id) => {
+    const cels = grupos[id].map((k) => k.split("_").map(Number));
+    const r0 = Math.min(...cels.map((x) => x[0]));
+    const c0 = Math.min(...cels.map((x) => x[1]));
+    const vertical = cels.length > 1 && cels.every((x) => x[1] === cels[0][1]);
+    const tipo = FROTA.find((n) => n.id === id) || FROTA.find((n) => n.tamanho === cels.length) || FROTA[4];
+    return { id, tipo, r0, c0, tam: cels.length, vertical, celulas: grupos[id] };
+  });
+}
+
+function htmlNavioSprite(n, classe) {
+  const area = n.vertical
+    ? `grid-row:${n.r0 + 1} / span ${n.tam};grid-column:${n.c0 + 1}`
+    : `grid-row:${n.r0 + 1};grid-column:${n.c0 + 1} / span ${n.tam}`;
+  return (
+    `<div class="navio-sprite ${n.vertical ? "v" : "h"} ${classe || ""}" style="${area};--tam:${n.tam};--alt:${n.tipo.alt}">` +
+    `<img src="${imgNavio(n.tipo.id)}" alt="${n.tipo.nome}" draggable="false" /></div>`
+  );
+}
+
+// Monta um tabuleiro: água, letras/números, navios (os que devem aparecer),
+// marcas de tiro e as casas clicáveis.
+// opcoes: { navios, tiros, mostrar: "todos" | "afundados", revelar, novo,
+//           podeClicar, aoClicar, aoPassar, aoSair }
+function desenharMar(elId, opcoes) {
+  const el = document.getElementById(elId);
+  const navios = opcoes.navios || {};
+  const tiros = opcoes.tiros || {};
+  const afundadosIds = new Set(idsNaviosAfundados(navios, tiros));
+  const celsAfundadas = calcularCelulasAfundadas(navios, tiros);
+
+  let sprites = "";
+  naviosDoMapa(navios).forEach((n) => {
+    const afundado = afundadosIds.has(n.id);
+    if (opcoes.mostrar === "todos" || afundado) sprites += htmlNavioSprite(n, afundado ? "afundado" : "");
+    else if (opcoes.revelar) sprites += htmlNavioSprite(n, "revelado");
+  });
+
+  let letras = "";
+  for (let i = 0; i < TAM_TABULEIRO; i++) letras += `<span>${LETRAS[i]}</span>`;
+  let numeros = "";
+  for (let i = 1; i <= TAM_TABULEIRO; i++) numeros += `<span>${i}</span>`;
+
+  el.innerHTML =
+    `<div class="mar-letras">${letras}</div><div class="mar-numeros">${numeros}</div>` +
+    `<div class="mar-agua"><div class="mar-navios">${sprites}</div><div class="naval-grid"></div></div>`;
+
+  const grid = el.querySelector(".naval-grid");
+  for (let r = 0; r < TAM_TABULEIRO; r++) {
+    for (let c = 0; c < TAM_TABULEIRO; c++) {
+      const key = `${r}_${c}`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "naval-cel";
+      btn.dataset.key = key;
+      btn.setAttribute("aria-label", LETRAS[c] + (r + 1));
+      const tiro = tiros[key];
+      if (tiro === "agua") {
+        btn.classList.add("agua");
+        btn.innerHTML = MARCA_AGUA;
+      } else if (tiro === "acerto") {
+        btn.classList.add("acerto");
+        btn.innerHTML = MARCA_FOGO;
+      }
+      if (celsAfundadas.has(key)) btn.classList.add("afundada");
+      if (opcoes.novo === key) btn.classList.add("novo");
+      const podeClicar = opcoes.podeClicar && !tiro;
+      btn.disabled = !podeClicar && !opcoes.aoPassar;
+      if (podeClicar && opcoes.aoClicar) btn.addEventListener("click", () => opcoes.aoClicar(r, c));
+      if (opcoes.aoPassar) {
+        btn.addEventListener("mouseenter", () => opcoes.aoPassar(r, c));
+        btn.addEventListener("focus", () => opcoes.aoPassar(r, c));
+      }
+      grid.appendChild(btn);
+    }
+  }
+  if (opcoes.aoSair) grid.addEventListener("mouseleave", opcoes.aoSair);
+  el.classList.toggle("pode-atirar", !!opcoes.podeClicar);
+}
+
+// Treme o tabuleiro quando um tiro acerta.
+function tremerMar(elId, forte) {
+  const el = document.getElementById(elId);
+  el.classList.remove("tremer", "tremer-forte");
+  void el.offsetWidth;
+  el.classList.add(forte ? "tremer-forte" : "tremer");
+}
+
+// Lista da frota: desenho de cada navio, riscado quando afundado.
 function renderizarStatusFrota(elId, navios, tiros) {
   const el = document.getElementById(elId);
   const temIds = Object.values(navios).some((v) => typeof v === "string");
@@ -232,60 +317,128 @@ function renderizarStatusFrota(elId, navios, tiros) {
     return;
   }
   const afundados = new Set(idsNaviosAfundados(navios, tiros));
-  const restantes = FROTA.filter((n) => !afundados.has(n.id)).length;
-  el.innerHTML =
-    `<span class="naval-frota-restam">${restantes} de ${FROTA.length} navios na água</span>` +
-    FROTA.map(
-      (n) =>
-        `<span class="naval-frota-item${afundados.has(n.id) ? " afundado" : ""}">${n.nome} (${n.tamanho})</span>`
-    ).join("");
+  el.innerHTML = FROTA.map(
+    (n) =>
+      `<span class="frota-item${afundados.has(n.id) ? " afundado" : ""}" title="${n.nome}${afundados.has(n.id) ? " (afundado)" : ""}">` +
+      `<img src="${imgNavio(n.id)}" alt="${n.nome}" style="height:11px" /></span>`
+  ).join("");
 }
 
-function mostrarAvisoTiro(texto) {
+function navios_restantes(navios, tiros) {
+  const total = Object.keys(agruparNavios(navios)).length || FROTA.length;
+  return total - idsNaviosAfundados(navios, tiros).length;
+}
+
+function mostrarAvisoTiro(texto, tipo) {
   const el = document.getElementById("avisoTiro");
   el.textContent = texto || "";
-  el.style.display = texto ? "block" : "none";
+  el.style.display = texto ? "" : "none";
+  el.className = "naval-aviso" + (tipo ? " " + tipo : "");
 }
 
-function renderizarTabuleiroProprio(elId, navios, tirosRecebidos) {
-  const afundadas = calcularCelulasAfundadas(navios, tirosRecebidos);
-  const grid = document.getElementById(elId);
-  grid.innerHTML = "";
-  for (let r = 0; r < TAM_TABULEIRO; r++) {
-    for (let c = 0; c < TAM_TABULEIRO; c++) {
-      const key = `${r}_${c}`;
-      const btn = document.createElement("button");
-      btn.className = "naval-cel";
-      btn.disabled = true;
-      if (navios[key]) btn.classList.add("navio");
-      if (tirosRecebidos[key] === "agua") btn.classList.add("agua");
-      if (tirosRecebidos[key] === "acerto") btn.classList.add("acerto");
-      if (afundadas.has(key)) btn.classList.add("afundado");
-      grid.appendChild(btn);
-    }
+function tipoAviso(resultado, afundou) {
+  return afundou ? "afundou" : resultado === "acerto" ? "acerto" : "agua";
+}
+
+/* ========================================================================
+   PLACAR EM DUELO (os dois lados, com quantos navios ainda flutuam)
+   ======================================================================== */
+
+const ICONE_ANCORA =
+  '<svg class="naval-emblema" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="12.5" r="3.5"/><path d="M24 16v21M17 21h14M11.5 27.5c1 6 6.2 9.5 12.5 9.5s11.5-3.5 12.5-9.5"/><path d="M9 30l2.5-3 3 2.5M39 30l-2.5-3-3 2.5"/></g></svg>';
+
+const EXPRESSOES_ALMIRANTE = ["neutro", "pensando", "feliz", "bravo", "assustado", "triste"];
+EXPRESSOES_ALMIRANTE.forEach((e) => (new Image().src = "img/batalha/almirante-" + e + ".webp" + V_IMG));
+
+function htmlPips(restantes, total) {
+  let s = "";
+  for (let i = 0; i < total; i++) s += `<i class="${i < restantes ? "vivo" : ""}"></i>`;
+  return `<span class="duelo-pips" title="${restantes} de ${total} navios">${s}</span>`;
+}
+
+// lado: { nome, avatar ("eu" | "outro" | "almirante"), restantes, vez, venceu }
+function htmlCardDuelo(lado) {
+  const classes = ["duelo-jogador"];
+  if (lado.vez) classes.push("vez");
+  if (lado.venceu) classes.push("venceu");
+  if (lado.avatar === "almirante") classes.push("com-almirante");
+  const avatar =
+    lado.avatar === "almirante"
+      ? `<img class="almirante" id="imgAlmirante" src="img/batalha/almirante-${exprAlmirante}.webp${V_IMG}" alt="Almirante" />`
+      : `<span class="naval-emblema-wrap ${lado.avatar}">${ICONE_ANCORA}</span>`;
+  return (
+    `<div class="${classes.join(" ")}"><div class="duelo-avatar">${avatar}</div>` +
+    `<div class="duelo-nome">${escaparHtml(lado.nome)}</div>` +
+    htmlPips(lado.restantes, FROTA.length) +
+    `<div class="duelo-restam">${lado.restantes} ${lado.restantes === 1 ? "navio" : "navios"}</div></div>`
+  );
+}
+
+function renderizarDuelo(eu, outro, meio) {
+  document.getElementById("dueloBatalha").innerHTML =
+    htmlCardDuelo(eu) +
+    `<div class="duelo-meio"><span class="duelo-vs">VS</span>${meio ? `<span class="duelo-empates">${meio}</span>` : ""}</div>` +
+    htmlCardDuelo(outro);
+}
+
+function escaparHtml(texto) {
+  const d = document.createElement("div");
+  d.textContent = texto == null ? "" : String(texto);
+  return d.innerHTML;
+}
+
+/* ========================================================================
+   O ALMIRANTE (adversário do modo contra o computador; não aparece no online)
+   ======================================================================== */
+
+let exprAlmirante = "neutro";
+let timerAlmirante = null;
+
+const FALAS = {
+  inicio: ["Prepare-se, marujo! Minha frota é invencível!", "Às armas! Que vença o melhor capitão!"],
+  voceErrou: ["Errou, marujo! Hahaha!", "Só acertou os peixes!", "Água! Minha frota está bem escondida."],
+  voceAcertou: ["Arrgh! Bem no meu casco!", "Ei! Isso doeu!", "Sorte de principiante!"],
+  voceAfundou: ["Nãããão! Meu {navio}!", "Homem ao mar! Lá se foi meu {navio}!"],
+  eleAcertou: ["Fogo! Acertei em cheio!", "Hahaha! Na mosca!", "Bum! Sente o poder da marinha!"],
+  eleAfundou: ["Afundei seu {navio}! Hahaha!", "Lá vai seu {navio} pro fundo do mar!"],
+  eleErrou: ["Hmm... só água.", "Errei? Impossível! O vento mudou."],
+  voceVenceu: ["Você venceu... Estou ensopado!", "Minha frota inteira no fundo do mar..."],
+  eleVenceu: ["Vitória da marinha! Hahaha!", "Toda a sua frota afundou! Ganhei!"],
+};
+
+function falaAleatoria(tipo, navioId) {
+  const lista = FALAS[tipo];
+  return lista[Math.floor(Math.random() * lista.length)].replace("{navio}", navioId ? nomeNavio(navioId) : "navio");
+}
+
+function almirante(expressao, fala, duracaoMs) {
+  exprAlmirante = expressao;
+  const img = document.getElementById("imgAlmirante");
+  if (img) {
+    img.src = "img/batalha/almirante-" + expressao + ".webp" + V_IMG;
+    img.classList.remove("reage");
+    void img.offsetWidth;
+    if (expressao !== "neutro") img.classList.add("reage");
+  }
+  const elFala = document.getElementById("falaAlmirante");
+  if (fala) {
+    elFala.textContent = fala;
+    elFala.style.display = "block";
+    elFala.classList.remove("nova");
+    void elFala.offsetWidth;
+    elFala.classList.add("nova");
+  }
+  clearTimeout(timerAlmirante);
+  if (duracaoMs) {
+    timerAlmirante = setTimeout(() => {
+      if (faseCpu === "jogando" && modoBatalha === "cpu") almirante(turnoCpu === "cpu" ? "pensando" : "neutro");
+    }, duracaoMs);
   }
 }
 
-function renderizarTabuleiroInimigo(elId, naviosInimigo, meusTiros, podeAtirar, aoClicar) {
-  const afundadas = calcularCelulasAfundadas(naviosInimigo, meusTiros);
-  const grid = document.getElementById(elId);
-  grid.innerHTML = "";
-  for (let r = 0; r < TAM_TABULEIRO; r++) {
-    for (let c = 0; c < TAM_TABULEIRO; c++) {
-      const key = `${r}_${c}`;
-      const btn = document.createElement("button");
-      btn.className = "naval-cel";
-      const tiro = meusTiros[key];
-      if (tiro === "agua") btn.classList.add("agua");
-      if (tiro === "acerto") btn.classList.add("acerto");
-      if (afundadas.has(key)) btn.classList.add("afundado");
-
-      const podeClicarAqui = podeAtirar && !tiro;
-      btn.disabled = !podeClicarAqui;
-      if (podeClicarAqui) btn.addEventListener("click", () => aoClicar(r, c));
-      grid.appendChild(btn);
-    }
-  }
+function esconderAlmirante() {
+  clearTimeout(timerAlmirante);
+  document.getElementById("falaAlmirante").style.display = "none";
 }
 
 /* ========================================================================
@@ -302,11 +455,22 @@ function montarBotoesFrota() {
   container.innerHTML = "";
   FROTA.forEach((navio) => {
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.className = "naval-navio-btn";
-    btn.textContent = `${navio.nome} (${navio.tamanho})`;
     btn.dataset.navioId = navio.id;
+    let pips = "";
+    for (let i = 0; i < navio.tamanho; i++) pips += "<i></i>";
+    btn.innerHTML =
+      `<img src="${imgNavio(navio.id)}" alt="" draggable="false" />` +
+      `<span class="navio-btn-nome">${navio.nome}</span><span class="navio-btn-tam">${pips}</span>` +
+      `<span class="navio-btn-ok" aria-hidden="true">✓</span>`;
     btn.addEventListener("click", () => {
-      if (naviosColocados[navio.id]) return;
+      if (naviosColocados[navio.id]) {
+        // tocar num navio já colocado tira ele do mar para reposicionar
+        naviosColocados[navio.id].forEach((cel) => delete meusNavios[cel]);
+        delete naviosColocados[navio.id];
+        renderizarTabuleiroPosicionamento();
+      }
       navioSelecionado = navio.id;
       atualizarBotoesFrota();
     });
@@ -319,11 +483,19 @@ function montarBotoesFrota() {
 function atualizarBotoesFrota() {
   document.querySelectorAll(".naval-navio-btn").forEach((btn) => {
     const id = btn.dataset.navioId;
-    btn.disabled = !!naviosColocados[id];
+    btn.classList.toggle("colocado", !!naviosColocados[id]);
     btn.classList.toggle("selecionado", navioSelecionado === id);
   });
-  document.getElementById("btnPosPronto").disabled =
-    Object.keys(naviosColocados).length < FROTA.length;
+  const prontos = Object.keys(naviosColocados).length;
+  const btnPronto = document.getElementById("btnPosPronto");
+  btnPronto.disabled = prontos < FROTA.length;
+  const navio = FROTA.find((n) => n.id === navioSelecionado);
+  document.getElementById("dicaPosicionamento").textContent =
+    prontos >= FROTA.length
+      ? "Frota pronta! Toque num navio da lista para mudar de lugar."
+      : navio
+        ? `Toque no mar para colocar o ${navio.nome} (${navio.tamanho} casas).`
+        : "";
 }
 
 function selecionarProximoNavioDisponivel() {
@@ -332,42 +504,90 @@ function selecionarProximoNavioDisponivel() {
   atualizarBotoesFrota();
 }
 
-function renderizarTabuleiroPosicionamento() {
-  const grid = document.getElementById("gridPosicionamento");
-  grid.innerHTML = "";
-  for (let r = 0; r < TAM_TABULEIRO; r++) {
-    for (let c = 0; c < TAM_TABULEIRO; c++) {
-      const key = `${r}_${c}`;
-      const btn = document.createElement("button");
-      btn.className = "naval-cel";
-      if (meusNavios[key]) btn.classList.add("navio");
-      btn.addEventListener("click", () => clicarPosicionamento(r, c));
-      grid.appendChild(btn);
+function atualizarBotaoGirar() {
+  const btn = document.getElementById("btnGirar");
+  btn.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></svg>' +
+    (orientacaoAtual === "H" ? "Deitado ↔" : "Em pé ↕");
+}
+
+function limparPreview() {
+  document
+    .querySelectorAll("#gridPosicionamento .preview, #gridPosicionamento .preview-invalido")
+    .forEach((b) => b.classList.remove("preview", "preview-invalido"));
+}
+
+function mostrarPreview(r, c) {
+  limparPreview();
+  const navio = FROTA.find((n) => n.id === navioSelecionado);
+  if (!navio) return;
+  const celulas = calcularCelulasNavio(r, c, navio.tamanho, orientacaoAtual);
+  const valido = celulas && celulas.every((cel) => !meusNavios[cel]);
+  const alvo = celulas || [];
+  // fora do tabuleiro: pinta só o que cabe
+  if (!celulas) {
+    for (let i = 0; i < navio.tamanho; i++) {
+      const rr = orientacaoAtual === "V" ? r + i : r;
+      const cc = orientacaoAtual === "H" ? c + i : c;
+      if (rr < TAM_TABULEIRO && cc < TAM_TABULEIRO) alvo.push(`${rr}_${cc}`);
     }
   }
+  alvo.forEach((cel) => {
+    const b = document.querySelector(`#gridPosicionamento [data-key="${cel}"]`);
+    if (b) b.classList.add(valido ? "preview" : "preview-invalido");
+  });
+}
+
+function renderizarTabuleiroPosicionamento() {
+  desenharMar("gridPosicionamento", {
+    navios: meusNavios,
+    tiros: {},
+    mostrar: "todos",
+    podeClicar: true,
+    aoClicar: clicarPosicionamento,
+    aoPassar: mostrarPreview,
+    aoSair: limparPreview,
+  });
+}
+
+let timerErroPos = null;
+function mostrarErroPosicionamento(texto) {
+  const el = document.getElementById("erroPosicionamento");
+  el.textContent = texto;
+  el.classList.add("visivel");
+  clearTimeout(timerErroPos);
+  timerErroPos = setTimeout(() => el.classList.remove("visivel"), 2200);
 }
 
 function clicarPosicionamento(r, c) {
-  if (!navioSelecionado) return;
+  if (!navioSelecionado) {
+    mostrarErroPosicionamento("Todos os navios já estão no mar. Toque num navio da lista para mudar de lugar.");
+    return;
+  }
   const navio = FROTA.find((n) => n.id === navioSelecionado);
   if (!navio || naviosColocados[navio.id]) return;
 
   const celulas = calcularCelulasNavio(r, c, navio.tamanho, orientacaoAtual);
   if (!celulas || !celulas.every((cel) => !meusNavios[cel])) {
-    alert("Posição inválida: fora do tabuleiro ou em cima de outro navio.");
+    tocarSom("erro");
+    tremerMar("gridPosicionamento");
+    mostrarErroPosicionamento(
+      !celulas ? `O ${navio.nome} não cabe aí. Tente mais para dentro do mar.` : "Já tem um navio aí!"
+    );
     return;
   }
 
   celulas.forEach((cel) => (meusNavios[cel] = navio.id));
   naviosColocados[navio.id] = celulas;
+  tocarSom("colocar");
   renderizarTabuleiroPosicionamento();
   selecionarProximoNavioDisponivel();
 }
 
 document.getElementById("btnGirar").addEventListener("click", () => {
   orientacaoAtual = orientacaoAtual === "H" ? "V" : "H";
-  document.getElementById("btnGirar").textContent =
-    orientacaoAtual === "H" ? "Orientação: Horizontal ↔" : "Orientação: Vertical ↕";
+  atualizarBotaoGirar();
+  tocarSom("girar");
 });
 
 document.getElementById("btnAleatorio").addEventListener("click", () => {
@@ -388,6 +608,7 @@ document.getElementById("btnAleatorio").addEventListener("click", () => {
       }
     }
   });
+  tocarSom("colocar");
   renderizarTabuleiroPosicionamento();
   selecionarProximoNavioDisponivel();
 });
@@ -396,7 +617,7 @@ function reiniciarPosicionamento() {
   meusNavios = {};
   naviosColocados = {};
   orientacaoAtual = "H";
-  document.getElementById("btnGirar").textContent = "Orientação: Horizontal ↔";
+  atualizarBotaoGirar();
   montarBotoesFrota();
   renderizarTabuleiroPosicionamento();
 }
@@ -413,7 +634,7 @@ document.getElementById("btnPosPronto").addEventListener("click", () => {
 });
 
 /* ========================================================================
-   MODO CONTRA O COMPUTADOR
+   MODO CONTRA O COMPUTADOR (o Almirante)
    ======================================================================== */
 
 let naviosCpu = {};
@@ -421,6 +642,10 @@ let meusTirosCpu = {}; // tiros que EU dei no tabuleiro do CPU
 let tirosDoCpu = {}; // tiros que o CPU deu no MEU tabuleiro
 let faseCpu = "posicionando";
 let turnoCpu = null;
+let partidaCpuId = 0; // invalida jogadas do almirante agendadas para outra partida
+let ultimoNoInimigo = null;
+let ultimoNoMeu = null;
+let vencedorCpu = null;
 
 function iniciarBatalhaCpu() {
   naviosCpu = gerarFrotaAleatoria();
@@ -428,29 +653,60 @@ function iniciarBatalhaCpu() {
   tirosDoCpu = {};
   faseCpu = "jogando";
   turnoCpu = "voce";
+  vencedorCpu = null;
+  ultimoNoInimigo = ultimoNoMeu = null;
+  partidaCpuId++;
 
   areaPosicionamento.style.display = "none";
   areaBatalha.style.display = "block";
-  document.getElementById("onlineInfoBatalha").style.display = "none";
   document.getElementById("btnSairSalaBatalha").style.display = "none";
   document.getElementById("btnBatalhaNova").style.display = "none";
+  document.getElementById("tituloInimigo").textContent = "Mar do Almirante";
   mostrarAvisoTiro("");
 
+  exprAlmirante = "neutro";
   renderizarBatalhaCpu();
+  almirante("neutro", falaAleatoria("inicio"));
+  tocarSom("corneta");
 }
 
 function renderizarBatalhaCpu() {
-  renderizarTabuleiroProprio("gridMeu", meusNavios, tirosDoCpu);
-  const podeAtirar = turnoCpu === "voce" && faseCpu !== "finalizado";
-  renderizarTabuleiroInimigo("gridInimigo", naviosCpu, meusTirosCpu, podeAtirar, atirarCpu);
+  const fim = faseCpu === "finalizado";
+  renderizarDuelo(
+    {
+      nome: "Você",
+      avatar: "eu",
+      restantes: navios_restantes(meusNavios, tirosDoCpu),
+      vez: !fim && turnoCpu === "voce",
+      venceu: vencedorCpu === "voce",
+    },
+    {
+      nome: "Almirante",
+      avatar: "almirante",
+      restantes: navios_restantes(naviosCpu, meusTirosCpu),
+      vez: !fim && turnoCpu === "cpu",
+      venceu: vencedorCpu === "cpu",
+    }
+  );
+
+  const podeAtirar = turnoCpu === "voce" && !fim;
+  desenharMar("gridInimigo", {
+    navios: naviosCpu,
+    tiros: meusTirosCpu,
+    mostrar: "afundados",
+    revelar: fim,
+    novo: ultimoNoInimigo,
+    podeClicar: podeAtirar,
+    aoClicar: atirarCpu,
+  });
+  desenharMar("gridMeu", { navios: meusNavios, tiros: tirosDoCpu, mostrar: "todos", novo: ultimoNoMeu });
   renderizarStatusFrota("frotaStatusMeu", meusNavios, tirosDoCpu);
   renderizarStatusFrota("frotaStatusInimigo", naviosCpu, meusTirosCpu);
 
-  if (faseCpu !== "finalizado") {
+  if (!fim) {
     const elStatus = document.getElementById("statusBatalha");
-    elStatus.textContent =
-      turnoCpu === "voce" ? "Sua vez! Atire no tabuleiro do computador." : "Vez do computador...";
-    elStatus.className = "status-msg";
+    elStatus.textContent = turnoCpu === "voce" ? "Sua vez! Toque no mar do Almirante para atirar." : "O Almirante está mirando...";
+    elStatus.className = "status-msg" + (turnoCpu === "voce" ? " sua-vez" : "");
   }
 }
 
@@ -462,8 +718,10 @@ function atirarCpu(r, c) {
   const antes = idsNaviosAfundados(naviosCpu, meusTirosCpu);
   meusTirosCpu[key] = naviosCpu[key] ? "acerto" : "agua";
   const afundou = idsNaviosAfundados(naviosCpu, meusTirosCpu).find((id) => !antes.includes(id));
-  mostrarAvisoTiro(descreverTiro("Você", meusTirosCpu[key], afundou));
-  somDoTiro(meusTirosCpu[key], afundou);
+  ultimoNoInimigo = key;
+  const resultado = meusTirosCpu[key];
+  mostrarAvisoTiro(descreverTiro("Você", resultado, afundou), tipoAviso(resultado, afundou));
+  somDoTiro(resultado, afundou);
 
   const totalCpu = Object.keys(naviosCpu).length;
   const acertosCpu = Object.values(meusTirosCpu).filter((v) => v === "acerto").length;
@@ -473,16 +731,27 @@ function atirarCpu(r, c) {
 
   turnoCpu = "cpu";
   renderizarBatalhaCpu();
-  setTimeout(jogadaCpuBatalha, 600);
+  if (resultado === "acerto") tremerMar("gridInimigo", !!afundou);
+  if (afundou) almirante("assustado", falaAleatoria("voceAfundou", afundou), 1500);
+  else if (resultado === "acerto") almirante("bravo", falaAleatoria("voceAcertou"), 1300);
+  else almirante("feliz", falaAleatoria("voceErrou"), 700);
+
+  const partida = partidaCpuId;
+  setTimeout(() => {
+    if (partida === partidaCpuId && modoBatalha === "cpu") jogadaCpuBatalha();
+  }, afundou ? 2200 : resultado === "acerto" ? 1900 : 1400);
 }
 
 function jogadaCpuBatalha() {
+  if (faseCpu !== "jogando" || turnoCpu !== "cpu") return;
   const key = escolherTiroCpu();
   const antes = idsNaviosAfundados(meusNavios, tirosDoCpu);
   tirosDoCpu[key] = meusNavios[key] ? "acerto" : "agua";
   const afundou = idsNaviosAfundados(meusNavios, tirosDoCpu).find((id) => !antes.includes(id));
-  mostrarAvisoTiro(descreverTiro("O computador", tirosDoCpu[key], afundou));
-  somDoTiro(tirosDoCpu[key], afundou);
+  ultimoNoMeu = key;
+  const resultado = tirosDoCpu[key];
+  mostrarAvisoTiro(descreverTiro("O Almirante", resultado, afundou), tipoAviso(resultado, afundou));
+  somDoTiro(resultado, afundou);
 
   const totalMeu = Object.keys(meusNavios).length;
   const acertosMeu = Object.values(tirosDoCpu).filter((v) => v === "acerto").length;
@@ -492,7 +761,12 @@ function jogadaCpuBatalha() {
 
   turnoCpu = "voce";
   renderizarBatalhaCpu();
+  if (resultado === "acerto") tremerMar("gridMeu", !!afundou);
+  if (afundou) almirante("feliz", falaAleatoria("eleAfundou", afundou), 1800);
+  else if (resultado === "acerto") almirante("feliz", falaAleatoria("eleAcertou"), 1400);
+  else almirante("neutro", falaAleatoria("eleErrou"));
 }
+
 
 function escolherTiroCpu() {
   const afundadas = calcularCelulasAfundadas(meusNavios, tirosDoCpu);
@@ -537,20 +811,31 @@ function escolherTiroCpu() {
   return key;
 }
 
+
 function finalizarBatalhaCpu(vencedor) {
   faseCpu = "finalizado";
   turnoCpu = null;
+  vencedorCpu = vencedor;
 
   const elStatus = document.getElementById("statusBatalha");
   if (vencedor === "voce") {
-    elStatus.textContent = "🎉 Você afundou toda a frota inimiga!";
+    elStatus.textContent = "🎉 Você afundou toda a frota do Almirante!";
     elStatus.className = "status-msg win";
   } else {
-    elStatus.textContent = "💀 O computador afundou sua frota!";
+    elStatus.textContent = "O Almirante afundou sua frota!";
     elStatus.className = "status-msg lose";
   }
   document.getElementById("btnBatalhaNova").style.display = "inline-block";
   renderizarBatalhaCpu();
+  if (vencedor === "voce") {
+    tremerMar("gridInimigo", true);
+    almirante("triste", falaAleatoria("voceVenceu"));
+    setTimeout(() => som.tocar(som.comuns.vitoria), 700);
+  } else {
+    tremerMar("gridMeu", true);
+    almirante("feliz", falaAleatoria("eleVenceu"));
+    setTimeout(() => som.tocar(som.comuns.derrota), 700);
+  }
 }
 
 /* ========================================================================
@@ -584,14 +869,22 @@ function irParaModoCpuBatalha() {
   btnModoOnlineBatalha.classList.remove("btn-primary");
 
   faseCpu = "posicionando";
+  partidaCpuId++;
+  esconderAlmirante();
   reiniciarPosicionamento();
   areaBatalha.style.display = "none";
   areaPosicionamento.style.display = "block";
+  document.getElementById("falaPosicionamento").style.display = "";
   document.getElementById("painelEsperaPosicionamento").style.display = "none";
   document.getElementById("gridPosicionamento").style.pointerEvents = "auto";
 }
 
 function irParaModoOnlineBatalha() {
+  // o Almirante é só do modo contra o computador: cancela a jogada dele e some
+  partidaCpuId++;
+  faseCpu = "posicionando";
+  esconderAlmirante();
+  document.getElementById("falaPosicionamento").style.display = "none";
   if (modoBatalha !== "online") {
     areaPosicionamento.style.display = "none";
     areaBatalha.style.display = "none";
@@ -773,17 +1066,30 @@ function renderizarSalaBatalha(sala) {
   const meusTirosSala = tiros[papelAtual] || {};
   const tirosInimigoSala = tiros[papelInimigo] || {};
 
-  document.getElementById("onlineInfoBatalha").style.display = "block";
   document.getElementById("btnSairSalaBatalha").style.display = "inline-block";
-
-  document.getElementById("onlineJogadoresBatalha").innerHTML =
-    `<span class="${papelAtual === "A" ? "voce" : ""}">${sala.jogadores.A}</span>` +
-    `<span class="${papelAtual === "B" ? "voce" : ""}">${sala.jogadores.B}</span>`;
+  document.getElementById("falaAlmirante").style.display = "none";
+  const nomeInimigo = sala.jogadores[papelInimigo];
+  document.getElementById("tituloInimigo").textContent = "Mar de " + nomeInimigo;
 
   const placar = sala.placar || {};
-  document.getElementById("onlinePlacarBatalha").innerHTML = Object.keys(placar)
-    .map((nome) => `<span>${nome}: ${placar[nome]}</span>`)
-    .join("");
+  const meuNome = sala.jogadores[papelAtual];
+  renderizarDuelo(
+    {
+      nome: meuNome + " (você)",
+      avatar: "eu",
+      restantes: navios_restantes(meusNaviosSala, tirosInimigoSala),
+      vez: !sala.vencedor && sala.vez === papelAtual,
+      venceu: sala.vencedor === papelAtual,
+    },
+    {
+      nome: nomeInimigo,
+      avatar: "outro",
+      restantes: navios_restantes(naviosInimigoSala, meusTirosSala),
+      vez: !sala.vencedor && sala.vez === papelInimigo,
+      venceu: sala.vencedor === papelInimigo,
+    },
+    `Placar <b>${placar[meuNome] || 0} × ${placar[nomeInimigo] || 0}</b>`
+  );
 
   const elStatus = document.getElementById("statusBatalha");
   const btnNova = document.getElementById("btnBatalhaNova");
@@ -791,32 +1097,48 @@ function renderizarSalaBatalha(sala) {
   if (sala.vencedor) {
     const nomeVencedor = sala.jogadores[sala.vencedor];
     const souVencedor = sala.vencedor === papelAtual;
-    elStatus.textContent = souVencedor ? "🎉 Você venceu!" : `😢 ${nomeVencedor} venceu!`;
+    elStatus.textContent = souVencedor ? "🎉 Você venceu!" : `${nomeVencedor} venceu!`;
     elStatus.className = souVencedor ? "status-msg win" : "status-msg lose";
     btnNova.style.display = "inline-block";
   } else {
     const minhaVez = sala.vez === papelAtual;
     elStatus.textContent = minhaVez
-      ? "Sua vez! Atire no tabuleiro do adversário."
+      ? `Sua vez! Toque no mar de ${nomeInimigo} para atirar.`
       : `Vez de ${sala.jogadores[sala.vez]}...`;
-    elStatus.className = "status-msg";
+    elStatus.className = "status-msg" + (minhaVez ? " sua-vez" : "");
     btnNova.style.display = "none";
   }
 
-  renderizarTabuleiroProprio("gridMeu", meusNaviosSala, tirosInimigoSala);
+  const ultimo = sala.ultimoTiro;
+  const keyUltimo = ultimo && ultimo.key;
   const podeAtirar = sala.vez === papelAtual && !sala.vencedor;
-  renderizarTabuleiroInimigo("gridInimigo", naviosInimigoSala, meusTirosSala, podeAtirar, atirarOnline);
+  desenharMar("gridInimigo", {
+    navios: naviosInimigoSala,
+    tiros: meusTirosSala,
+    mostrar: "afundados",
+    revelar: !!sala.vencedor,
+    novo: ultimo && ultimo.papel === papelAtual ? keyUltimo : null,
+    podeClicar: podeAtirar,
+    aoClicar: atirarOnline,
+  });
+  desenharMar("gridMeu", {
+    navios: meusNaviosSala,
+    tiros: tirosInimigoSala,
+    mostrar: "todos",
+    novo: ultimo && ultimo.papel === papelInimigo ? keyUltimo : null,
+  });
   renderizarStatusFrota("frotaStatusMeu", meusNaviosSala, tirosInimigoSala);
   renderizarStatusFrota("frotaStatusInimigo", naviosInimigoSala, meusTirosSala);
 
-  const ultimo = sala.ultimoTiro;
   if (ultimo && ultimo.papel) {
     const quem = ultimo.papel === papelAtual ? "Você" : sala.jogadores[ultimo.papel];
-    mostrarAvisoTiro(descreverTiro(quem, ultimo.resultado, ultimo.afundou));
+    mostrarAvisoTiro(descreverTiro(quem, ultimo.resultado, ultimo.afundou), tipoAviso(ultimo.resultado, ultimo.afundouAlgum));
     // Toca o som só quando chega um tiro novo (não ao abrir a página).
     const idTiro = `${salaAtual.id}:${ultimo.n || 0}`;
     if (ultimoTiroComSom !== null && idTiro !== ultimoTiroComSom) {
       somDoTiro(ultimo.resultado, ultimo.afundou || ultimo.afundouAlgum);
+      if (ultimo.resultado === "acerto") tremerMar(ultimo.papel === papelAtual ? "gridInimigo" : "gridMeu", ultimo.afundouAlgum);
+      if (sala.vencedor) setTimeout(() => som.tocar(sala.vencedor === papelAtual ? som.comuns.vitoria : som.comuns.derrota), 700);
     }
     ultimoTiroComSom = idTiro;
   } else {
@@ -865,6 +1187,7 @@ function atirarOnline(r, c) {
         resultado: tiros[key],
         afundou: afundou && !afundou.startsWith("_") ? afundou : "",
         afundouAlgum: !!afundou,
+        key,
         n: ((sala.ultimoTiro && sala.ultimoTiro.n) || 0) + 1,
       },
     };
@@ -887,6 +1210,8 @@ function atirarOnline(r, c) {
 document.getElementById("btnBatalhaNova").addEventListener("click", () => {
   if (modoBatalha === "cpu") {
     faseCpu = "posicionando";
+    partidaCpuId++;
+    esconderAlmirante();
     reiniciarPosicionamento();
     areaBatalha.style.display = "none";
     areaPosicionamento.style.display = "block";
