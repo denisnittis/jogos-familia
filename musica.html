@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
 <link rel="stylesheet" href="css/style.css?v=16" />
 <link rel="stylesheet" href="css/bichos.css?v=1" />
-<link rel="stylesheet" href="css/musica.css?v=1" />
+<link rel="stylesheet" href="css/musica.css?v=3" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -36,7 +36,7 @@
     <!-- Lobby -->
     <div id="areaLobby">
       <div class="stop-boas-vindas">
-        <img class="mu-disco mu-disco-grande host-bicho" data-pose="neutro" src="img/bichos/agnes-neutro.webp?v=3" alt="" />
+        <img class="mu-disco mu-disco-grande host-bicho" data-pose="neutro" src="img/bichos/agnes-fone-neutro.webp?v=3" alt="" />
         <div>
           <p class="stop-balao">Toca um trechinho e quem acertar a música primeiro ganha mais pontos! Crie uma sala e chame a família.</p>
           <div class="mu-botoes-lobby">
@@ -65,7 +65,7 @@
     <!-- Sala de espera / configuração -->
     <div id="areaEspera" style="display: none">
       <div class="stop-boas-vindas mu-espera-topo">
-        <img class="mu-disco mu-disco-media host-bicho" data-pose="pensando" src="img/bichos/agnes-pensando.webp?v=3" alt="" />
+        <img class="mu-disco mu-disco-media host-bicho" data-pose="pensando" src="img/bichos/agnes-fone-pensando.webp?v=3" alt="" />
         <div>
           <p class="stop-balao" id="esperaBalao">Sala de <b id="esperaCriador"></b>. Esperando a turma chegar...</p>
         </div>
@@ -124,7 +124,7 @@
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
         </div>
-        <img class="mu-disco mu-disco-palco host-bicho" id="discoJogo" data-pose="neutro" src="img/bichos/agnes-neutro.webp?v=3" alt="" />
+        <img class="mu-disco mu-disco-palco host-bicho" id="discoJogo" data-pose="neutro" src="img/bichos/agnes-fone-neutro.webp?v=3" alt="" />
 
         <div class="mu-contagem" id="contagem" style="display: none"></div>
 
@@ -154,7 +154,7 @@
     <!-- Fim de partida -->
     <div id="areaFim" style="display: none">
       <div class="stop-podio-titulo">
-        <img class="mu-disco mu-disco-media host-bicho" data-pose="comemorando" src="img/bichos/agnes-feliz.webp?v=3" alt="" />
+        <img class="mu-disco mu-disco-media host-bicho" data-pose="comemorando" src="img/bichos/agnes-fone-feliz.webp?v=3" alt="" />
         <div>
           <img class="mu-trofeu" src="img/musica/icone-trofeu.webp?v=1" alt="" />
           <span class="mu-fim-titulo" id="fimTitulo">Fim de jogo!</span>
@@ -164,6 +164,7 @@
       <div class="stop-podio" id="placarFinal"></div>
 
       <h4 class="mu-subtitulo">As músicas desta partida</h4>
+      <div class="mu-resumo-linha" id="resumoTocadas"></div>
       <div class="mu-lista-tocadas" id="listaTocadas"></div>
 
       <div class="stop-botoes">
@@ -190,8 +191,8 @@
 <script src="js/online.js?v=2"></script>
 <script src="js/sons.js?v=1"></script>
 <script src="js/musica-lista.js?v=1"></script>
-<script src="js/bichos.js?v=1"></script>
-<script src="js/musica.js?v=2"></script>
+<script src="js/bichos.js?v=2"></script>
+<script src="js/musica.js?v=4"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>

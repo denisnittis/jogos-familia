@@ -359,9 +359,9 @@ const EXPRESSOES_ALMIRANTE = ["neutro", "pensando", "feliz", "bravo", "assustado
 // o almirante deu lugar às bichas do Denis; "assustado" vira "surpreso"
 const POSE_BICHO_BATALHA = { assustado: "surpreso" };
 function imgAdversaria(expr) {
-  return imgBicho(bichoEscolhido(), POSE_BICHO_BATALHA[expr] || expr);
+  return imgBicho(bichoEscolhido(), POSE_BICHO_BATALHA[expr] || expr, "marujo");
 }
-preCarregarBicho(bichoEscolhido());
+preCarregarBicho(bichoEscolhido(), "marujo");
 
 function htmlPips(restantes, total) {
   let s = "";
@@ -1305,7 +1305,7 @@ if (lerSalaLocal(JOGO)) {
 // escolha da adversária (só no modo contra o computador, antes da batalha)
 function atualizarBichoPosicionamento() {
   const mini = document.querySelector("#falaPosicionamento .almirante-mini");
-  if (mini) mini.src = imgBicho(bichoEscolhido(), "feliz");
+  if (mini) mini.src = imgBicho(bichoEscolhido(), "feliz", "marujo");
 }
-montarEscolhaBicho(document.getElementById("escolhaBicho"), "Jogar contra", atualizarBichoPosicionamento);
+montarEscolhaBicho(document.getElementById("escolhaBicho"), "Jogar contra", atualizarBichoPosicionamento, "marujo");
 atualizarBichoPosicionamento();
