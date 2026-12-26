@@ -1,7 +1,12 @@
 # Jogos da Família
 
 Site simples com login e alguns joguinhos: Forca, Jogo da Velha, Batalha
-Naval, Stop e Show do Milhão.
+Naval, Stop, Show do Milhão e Dominó.
+
+O **Dominó** tem 28 peças (do 0-0 ao 6-6), de 2 a 4 jogadores (com 4 é em
+duplas), contra o computador (Vô Tonico, Vó Zica e Tio Bento, desenhados no
+Google Flow) ou online. As regras ficam em `js/domino-regras.js`, o desenho
+da mesa em `js/domino-mesa.js` e a tela em `js/domino.js`.
 
 O **Show do Milhão** é o do jogo de Mega Drive (Show do Milhão Vol. 1 e 2,
 Tectoy 2001): as 1.989 perguntas dos dois volumes (sem repetições) e os sons
