@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
 <link rel="stylesheet" href="css/style.css?v=16" />
 <link rel="stylesheet" href="css/bichos.css?v=1" />
-<link rel="stylesheet" href="css/musica.css?v=1" />
+<link rel="stylesheet" href="css/musica.css?v=2" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -164,6 +164,7 @@
       <div class="stop-podio" id="placarFinal"></div>
 
       <h4 class="mu-subtitulo">As músicas desta partida</h4>
+      <div class="mu-resumo-linha" id="resumoTocadas"></div>
       <div class="mu-lista-tocadas" id="listaTocadas"></div>
 
       <div class="stop-botoes">
@@ -191,7 +192,7 @@
 <script src="js/sons.js?v=1"></script>
 <script src="js/musica-lista.js?v=1"></script>
 <script src="js/bichos.js?v=1"></script>
-<script src="js/musica.js?v=2"></script>
+<script src="js/musica.js?v=3"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>
