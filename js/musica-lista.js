@@ -379,7 +379,6 @@ const MUSICAS = {
     [350038611, "Lugar Ao Sol", "Raimundos"],
     [3895369, "Eu quero ver o oco", "Raimundos"],
     [3105903, "Pelados Em Santos", "Mamonas Assassinas"],
-    [3105910, "Robocop Gay", "Mamonas Assassinas"],
     [3105902, "Vira-Vira", "Mamonas Assassinas"],
     [3105901, "1406", "Mamonas Assassinas"],
     [3105904, "Chopis Centis", "Mamonas Assassinas"],
