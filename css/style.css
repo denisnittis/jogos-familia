@@ -376,6 +376,7 @@ h1, h2, h3, h4,
 .menu-card[href="stop.html"], .icone-stop { --cor1: #ff7a9a; --cor2: #e3335f; }
 .menu-card[href="milhao.html"], .icone-milhao { --cor1: #ffd55a; --cor2: #e39b00; }
 .menu-card[href="memoria.html"], .icone-memoria { --cor1: #8ee05a; --cor2: #2fa84f; }
+.menu-card[href="domino.html"], .icone-domino { --cor1: #4fd67a; --cor2: #14995a; }
 
 .menu-card.disabled {
   opacity: 0.55;

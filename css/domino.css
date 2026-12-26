@@ -1,0 +1,1144 @@
+/* ---------- Dominó ---------- */
+.dm-pagina {
+  max-width: 980px;
+}
+
+.icone-domino,
+.menu-card[href="domino.html"] {
+  --cor1: #4fd67a;
+  --cor2: #14995a;
+}
+
+.dm-card {
+  padding: 22px;
+}
+
+.dm-modos {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #edf2fc;
+  margin-bottom: 16px;
+}
+.dm-modos .btn {
+  padding: 8px 16px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.dm-modos .btn-secondary {
+  background: transparent;
+  box-shadow: none;
+  color: #5b6584;
+}
+
+.btn-grande {
+  padding: 13px 28px;
+  font-size: 1.12rem;
+  border-radius: 14px;
+}
+
+.dm-titulo {
+  margin: 4px 0 4px;
+  color: #0f2557;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+.dm-sub {
+  margin: 0 0 14px;
+  color: #5b6584;
+  font-weight: 600;
+}
+
+/* ---------- escolha dos personagens ---------- */
+.dm-convidados {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 640px;
+  margin: 26px auto 10px;
+}
+.dm-convidado {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 0 8px 14px;
+  border: 3px solid #e3e9f7;
+  border-radius: 22px;
+  background: #f5f8ff;
+  cursor: pointer;
+  font-family: inherit;
+  color: #2a3558;
+  transition: transform 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.dm-convidado:hover {
+  transform: translateY(-3px);
+}
+.dm-convidado.ativo {
+  border-color: #1fb866;
+  background: linear-gradient(180deg, #e6fbef, #fff);
+  box-shadow: 0 8px 18px -10px rgba(20, 153, 90, 0.8);
+}
+.dm-convidado-foto {
+  display: block;
+  width: 100%;
+  height: 128px;
+  margin-top: -22px;
+  overflow: hidden;
+  border-radius: 0 0 18px 18px;
+}
+.dm-convidado-foto img {
+  height: 150px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 4px 4px rgba(5, 20, 70, 0.2));
+  transition: transform 0.25s;
+}
+.dm-convidado:not(.ativo) .dm-convidado-foto img {
+  filter: grayscale(0.5) opacity(0.75);
+}
+.dm-convidado.ativo .dm-convidado-foto img {
+  animation: dm-pulinho 0.45s ease;
+}
+.dm-convidado b {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: #0f2557;
+}
+.dm-convidado small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6b7aa6;
+  line-height: 1.2;
+}
+.dm-convidado-marca {
+  position: absolute;
+  top: -12px;
+  right: 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #dfe6f6;
+  color: #5b6584;
+}
+.dm-convidado.ativo .dm-convidado-marca {
+  background: #1fb866;
+  color: #fff;
+}
+.dm-aviso-duplas {
+  min-height: 1.4em;
+  margin: 12px 0 16px;
+  color: #3a4a78;
+  font-weight: 600;
+}
+.dm-btn-comecar {
+  background: linear-gradient(180deg, #34d27a, #13a05c);
+  box-shadow: 0 4px 0 #0b7a43;
+}
+.dm-regras {
+  max-width: 620px;
+  margin: 20px auto 0;
+  text-align: left;
+  color: #3a4a78;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+.dm-regras summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #14995a;
+}
+
+/* ---------- online: lobby e espera ---------- */
+.dm-painel {
+  max-width: 520px;
+  margin: 22px auto 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #f5f8ff;
+  text-align: left;
+}
+.dm-painel h4 {
+  margin: 0 0 10px;
+  color: #16357a;
+}
+.dm-vazio {
+  margin: 4px 0;
+  color: #6b7aa6;
+  font-weight: 600;
+}
+.dm-sala-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 0 #dfe6f6;
+}
+.dm-sala-item + .dm-sala-item {
+  margin-top: 8px;
+}
+.dm-sala-fotos .dm-inicial + .dm-inicial {
+  margin-left: -8px;
+}
+.dm-sala-texto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  color: #16357a;
+}
+.dm-sala-texto small {
+  color: #6b7aa6;
+  font-weight: 700;
+}
+.dm-jogadores-espera {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 420px;
+  margin: 18px auto 6px;
+}
+.dm-jogador-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #f0fbf4;
+  border: 2px solid #bfeccf;
+  font-weight: 800;
+  color: #16357a;
+  animation: dm-entra 0.3s ease;
+}
+.dm-jogador-badge.vago {
+  background: #f5f8ff;
+  border: 2px dashed #d3ddf2;
+  color: #98a3c4;
+}
+.dm-jogador-badge.vago .dm-inicial {
+  background: #dfe6f6;
+}
+.dm-botoes-pequenos {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dm-inicial {
+  --cor: #4dabf7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--cor);
+  color: #fff;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 4px rgba(5, 20, 70, 0.25);
+}
+.dm-inicial.mini {
+  width: 26px;
+  height: 26px;
+  font-size: 0.8rem;
+}
+
+/* ---------- placar ---------- */
+.dm-placar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.dm-placar-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 6px;
+  border-radius: 99px;
+  background: #f1f4fb;
+  border: 2px solid transparent;
+}
+.dm-placar-time.meu {
+  background: #e8f9ef;
+  border-color: #bfeccf;
+}
+.dm-placar-time.lider .dm-placar-pontos {
+  background: linear-gradient(180deg, #ffd55a, #f2a300);
+  color: #4a3200;
+}
+.dm-placar-fotos {
+  display: flex;
+}
+.dm-placar-fotos > * + * {
+  margin-left: -10px;
+}
+.dm-mini-foto {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 4px rgba(5, 20, 70, 0.22);
+}
+.dm-placar-nome {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  color: #2a3558;
+  white-space: nowrap;
+}
+.dm-placar-pontos {
+  min-width: 30px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #fff;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.15rem;
+  color: #0f2557;
+}
+.dm-placar-alvo {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8a96b8;
+}
+
+/* ---------- adversários ---------- */
+.dm-rivais {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 760px;
+  margin: 0 auto 10px;
+  padding-top: 18px;
+}
+.dm-rivais.n1 {
+  grid-template-columns: minmax(0, 300px);
+  justify-content: center;
+}
+.dm-rivais.n2 {
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  justify-content: center;
+}
+.dm-rival {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 10px 8px 6px;
+  border-radius: 20px;
+  background: #f5f8ff;
+  border: 2.5px solid transparent;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  min-width: 0;
+}
+.dm-rival.parceiro {
+  background: #ecfaf1;
+}
+.dm-rival.vez {
+  background: #fff;
+  border-color: #2f6bff;
+  box-shadow: 0 6px 16px -8px rgba(29, 79, 224, 0.6);
+  transform: translateY(-2px);
+}
+.dm-rival.vez::after {
+  content: "Vez";
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+  background: #2f6bff;
+  border-radius: 99px;
+  padding: 2px 9px;
+}
+.dm-rival.passou::before,
+.dm-voce.passou::before {
+  content: "Passou!";
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+  background: #ff5d6c;
+  padding: 3px 12px;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #d6384a;
+  animation: dm-carimbo 1.6s ease forwards;
+  pointer-events: none;
+}
+.dm-rival-avatar {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: end center;
+}
+.dm-rival-avatar.personagem {
+  position: relative;
+  width: 104px;
+  height: 92px;
+  margin-top: -34px;
+}
+.dm-rival-avatar.personagem .dm-rival-foto {
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+}
+.dm-rival-foto {
+  width: 100%;
+  height: 118px;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 3px 3px rgba(5, 20, 70, 0.22));
+}
+.dm-rival-foto.reage {
+  animation: dm-reage 0.5s ease;
+}
+.dm-rival-inicial {
+  height: auto;
+  display: grid;
+  place-items: center;
+  padding-bottom: 6px;
+}
+.dm-rival-inicial .dm-inicial {
+  width: 50px;
+  height: 50px;
+  font-size: 1.4rem;
+}
+.dm-rival-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+  padding-bottom: 2px;
+}
+.dm-rival-nome {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #0f2557;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-rival-tag {
+  justify-self: start;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0b7a43;
+  background: #c9f2da;
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.dm-rival-tag:empty {
+  display: none;
+}
+.dm-rival-pecas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dm-rival-pecas small {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #6b7aa6;
+  white-space: nowrap;
+}
+.dm-versos {
+  display: flex;
+}
+.dm-versos i {
+  display: block;
+  width: 9px;
+  height: 17px;
+  border-radius: 2.5px;
+  background: linear-gradient(135deg, #e2413f, #a3172a);
+  border: 1px solid #7d1020;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+}
+.dm-versos i + i {
+  margin-left: -3px;
+}
+
+.dm-fala {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: calc(100% + 8px);
+  width: max-content;
+  max-width: 220px;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: #fffbe8;
+  border: 2px solid #ffd55a;
+  color: #5a4100;
+  font-weight: 800;
+  font-size: 0.88rem;
+  line-height: 1.25;
+  box-shadow: 0 6px 14px -6px rgba(5, 20, 70, 0.4);
+  opacity: 0;
+  transform: translate(-50%, -6px) scale(0.9);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.dm-fala::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: #fffbe8;
+  border-left: 2px solid #ffd55a;
+  border-top: 2px solid #ffd55a;
+  transform: translateX(-50%) rotate(45deg);
+}
+.dm-fala.mostrar {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* ---------- mesa ---------- */
+.dm-mesa {
+  position: relative;
+  padding: 12px;
+  border-radius: 30px;
+  background:
+    linear-gradient(180deg, rgba(255, 230, 190, 0.28), transparent 40%, rgba(0, 0, 0, 0.25)),
+    url("../img/domino/madeira.webp?v=1") center / cover,
+    linear-gradient(160deg, #a5622c, #7a3f16 55%, #5a2b0c);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 220, 170, 0.45),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+    0 8px 0 #3f1d06,
+    0 18px 30px rgba(5, 20, 70, 0.35);
+}
+.dm-mesa-feltro {
+  position: relative;
+  height: clamp(300px, 50vh, 470px);
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.12), transparent 65%),
+    url("../img/domino/feltro.webp?v=1") center / cover,
+    radial-gradient(ellipse at 50% 40%, #23a35c, #137a40 70%, #0d5e30);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.25), inset 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.dm-mesa-pecas {
+  position: absolute;
+  inset: 14px 14px 14px 14px;
+  display: grid;
+  place-items: center;
+}
+.dm-mesa-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dm-mesa-vazia {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  padding: 10px 20px;
+  border: 2.5px dashed rgba(255, 255, 255, 0.4);
+  border-radius: 16px;
+}
+.dm-peca.nova {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dm-cai 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.dm-fantasma {
+  cursor: pointer;
+  animation: dm-pisca 1s ease-in-out infinite;
+}
+.dm-fantasma rect {
+  fill: rgba(255, 230, 120, 0.28);
+  stroke: #ffe066;
+  stroke-width: 4;
+  stroke-dasharray: 10 7;
+}
+.dm-fantasma text {
+  fill: #fff6c8;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 34px;
+  text-anchor: middle;
+}
+.dm-fantasma:hover rect,
+.dm-fantasma:focus rect {
+  fill: rgba(255, 230, 120, 0.5);
+  outline: none;
+}
+
+/* monte (peças para comprar) */
+.dm-monte {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border: none;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dm-monte.vazio {
+  opacity: 0.55;
+}
+.dm-monte.chamando {
+  background: #ffc83d;
+  color: #4a3200;
+  box-shadow: 0 4px 0 #d99a00, 0 0 0 6px rgba(255, 200, 61, 0.35);
+  animation: dm-chama 0.9s ease-in-out infinite;
+}
+.dm-monte-pilha {
+  position: relative;
+  width: 30px;
+  height: 34px;
+}
+.dm-monte-pilha i {
+  position: absolute;
+  width: 17px;
+  height: 30px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #e2413f, #a3172a);
+  border: 1.5px solid #6e0d1b;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.3), 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+.dm-monte-pilha i:nth-child(1) { left: 0; top: 4px; transform: rotate(-12deg); }
+.dm-monte-pilha i:nth-child(2) { left: 7px; top: 2px; transform: rotate(4deg); }
+.dm-monte-pilha i:nth-child(3) { left: 12px; top: 3px; transform: rotate(16deg); }
+.dm-monte-texto b {
+  font-size: 1rem;
+}
+
+.dm-toast {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 54px;
+  max-width: calc(100% - 24px);
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: rgba(6, 30, 18, 0.78);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: translate(-50%, -12px);
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+}
+.dm-toast.mostrar {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- fim de rodada ---------- */
+.dm-fim {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border-radius: 30px;
+  background: rgba(5, 25, 15, 0.55);
+  backdrop-filter: blur(2px);
+  animation: dm-aparece 0.3s ease;
+}
+.dm-fim-caixa {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px 18px 16px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 8px 0 rgba(5, 20, 70, 0.2), 0 24px 40px rgba(0, 0, 0, 0.4);
+  animation: dm-sobe 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.dm-fim h3 {
+  margin: 4px 0 2px;
+  color: #0f2557;
+  font-size: 1.5rem;
+}
+.dm-fim p {
+  margin: 0 0 12px;
+  color: #3a4a78;
+  font-weight: 600;
+}
+.dm-fim-pontos {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: #ffc83d;
+  color: #4a3200;
+}
+.dm-fim-foto {
+  height: 120px;
+  margin-top: -6px;
+  filter: drop-shadow(0 4px 5px rgba(5, 20, 70, 0.25));
+  animation: dm-pulinho 0.6s ease 2;
+}
+.dm-fim-icone {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  border-radius: 22px;
+  background: #e8edf8;
+  color: #5b6584;
+  font-family: "Fredoka", sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+.dm-fim-icone.ganhou {
+  background: linear-gradient(145deg, #ffd55a, #f2a300);
+  color: #fff;
+  box-shadow: 0 5px 0 #c98200;
+  animation: dm-pulinho 0.6s ease 2;
+}
+.dm-fim-icone svg {
+  width: 44px;
+  height: 44px;
+}
+.dm-fim-icone .dm-inicial {
+  width: 60px;
+  height: 60px;
+  font-size: 1.6rem;
+}
+.dm-fim-maos {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.dm-fim-mao {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: #f5f8ff;
+  text-align: left;
+}
+.dm-fim-quem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dm-fim-quem b {
+  font-size: 0.9rem;
+  color: #16357a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-fim-pecas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.dm-fim-peca .dm-peca-solta {
+  display: block;
+  width: 22px;
+  height: auto;
+}
+.dm-fim-bateu {
+  font-weight: 800;
+  color: #14995a;
+}
+.dm-fim-mao small {
+  font-weight: 800;
+  color: #6b7aa6;
+}
+.dm-fim-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.dm-fim .btn-primary {
+  background: linear-gradient(180deg, #34d27a, #13a05c);
+  box-shadow: 0 4px 0 #0b7a43;
+}
+.dm-confetes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.dm-confetes i {
+  position: absolute;
+  top: -12px;
+  left: calc(var(--i) * 5.6%);
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  background: hsl(calc(var(--i) * 47), 85%, 58%);
+  animation: dm-confete 2.4s linear infinite;
+  animation-delay: calc(var(--i) * -0.17s);
+}
+
+/* ---------- você (sua mão) ---------- */
+.dm-voce {
+  position: relative;
+  margin-top: 16px;
+  padding: 12px 12px 14px;
+  border-radius: 22px;
+  background: #f5f8ff;
+  border: 2.5px solid transparent;
+  transition: border-color 0.2s, background 0.2s;
+}
+.dm-voce.vez {
+  background: #fff;
+  border-color: #2f6bff;
+  box-shadow: 0 8px 20px -12px rgba(29, 79, 224, 0.7);
+}
+.dm-voce-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+.dm-voce-quem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  color: #0f2557;
+}
+.dm-voce-quem small {
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  color: #0b7a43;
+  background: #c9f2da;
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.dm-status {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  color: #2a3558;
+}
+.dm-voce.vez .dm-status {
+  color: #1d4fe0;
+}
+.dm-mao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  min-height: 120px;
+  align-items: flex-end;
+}
+.dm-mao-peca {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 9px;
+  transition: transform 0.18s ease, filter 0.18s, opacity 0.18s;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 4px 3px rgba(5, 20, 70, 0.28));
+}
+.dm-peca-solta {
+  display: block;
+  width: 54px;
+  height: auto;
+}
+.dm-mao-peca:hover {
+  transform: translateY(-4px);
+}
+.dm-mao.minha-vez .dm-mao-peca.jogavel {
+  transform: translateY(-8px);
+  filter: drop-shadow(0 0 0 #ffd43b) drop-shadow(0 6px 8px rgba(29, 79, 224, 0.45));
+  animation: dm-convida 1.4s ease-in-out infinite;
+}
+.dm-mao-peca.apagada {
+  opacity: 0.5;
+  filter: grayscale(0.6);
+}
+.dm-mao-peca.selecionada {
+  transform: translateY(-16px) scale(1.06) !important;
+  animation: none !important;
+  filter: drop-shadow(0 0 6px #ffd43b) drop-shadow(0 8px 10px rgba(5, 20, 70, 0.35)) !important;
+}
+.dm-mao-peca.comprada {
+  animation: dm-comprada 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.dm-mao-peca.nao {
+  animation: dm-nao 0.4s ease;
+}
+.dm-acoes {
+  margin-top: 10px;
+}
+.dm-acoes:has(.dm-btn-comprar[style*="none"]) {
+  margin-top: 0;
+}
+.dm-btn-comprar {
+  background: linear-gradient(180deg, #ffd55a, #f2a300);
+  color: #4a3200;
+  box-shadow: 0 4px 0 #c98200;
+  animation: dm-chama 0.9s ease-in-out infinite;
+}
+
+/* ---------- animações ---------- */
+@keyframes dm-cai {
+  0% { transform: translateY(var(--de-y, -200px)) scale(1.35) rotate(-8deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes dm-pisca { 50% { opacity: 0.55; } }
+@keyframes dm-chama { 50% { transform: scale(1.06); } }
+@keyframes dm-convida {
+  0%, 100% { transform: translateY(-8px); }
+  50% { transform: translateY(-11px); }
+}
+@keyframes dm-comprada {
+  0% { transform: translateY(-60px) scale(0.6) rotate(20deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes dm-nao {
+  20% { transform: translateX(-6px) rotate(-4deg); }
+  40% { transform: translateX(6px) rotate(4deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes dm-reage {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.1) rotate(-4deg); }
+  70% { transform: scale(0.97) rotate(3deg); }
+  100% { transform: scale(1); }
+}
+@keyframes dm-pulinho {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-10px); }
+}
+@keyframes dm-carimbo {
+  0% { transform: translate(-50%, -50%) rotate(-8deg) scale(2); opacity: 0; }
+  15% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes dm-entra { from { transform: scale(0.7); opacity: 0; } }
+@keyframes dm-aparece { from { opacity: 0; } }
+@keyframes dm-sobe { from { transform: translateY(30px) scale(0.9); opacity: 0; } }
+@keyframes dm-confete {
+  0% { transform: translateY(0) rotate(0); }
+  100% { transform: translateY(560px) rotate(720deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-peca.nova,
+  .dm-fantasma,
+  .dm-monte.chamando,
+  .dm-btn-comprar,
+  .dm-mao.minha-vez .dm-mao-peca.jogavel,
+  .dm-confetes i {
+    animation: none;
+  }
+}
+
+/* ---------- celular ---------- */
+@media (max-width: 640px) {
+  .dm-card {
+    padding: 14px 10px;
+  }
+  .dm-convidados {
+    gap: 8px;
+  }
+  .dm-convidado {
+    padding: 0 4px 10px;
+    border-radius: 18px;
+  }
+  .dm-convidado-foto {
+    height: 96px;
+  }
+  .dm-convidado-foto img {
+    height: 112px;
+  }
+  .dm-convidado small {
+    display: none;
+  }
+  .dm-convidado b {
+    font-size: 0.92rem;
+  }
+  .dm-rivais {
+    gap: 6px;
+  }
+  .dm-rivais.n3 .dm-rival,
+  .dm-rivais.n2 .dm-rival {
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 4px 6px;
+  }
+  .dm-rivais.n3 .dm-rival-info,
+  .dm-rivais.n2 .dm-rival-info {
+    text-align: center;
+    justify-items: center;
+  }
+  .dm-rivais.n3 .dm-rival-nome {
+    font-size: 0.84rem;
+  }
+  .dm-rival-avatar.personagem {
+    width: 70px;
+    height: 62px;
+    margin-top: -20px;
+  }
+  .dm-rival-foto {
+    height: 82px;
+  }
+  .dm-rival.vez::after {
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .dm-rivais.n3 .dm-versos i {
+    width: 7px;
+    height: 13px;
+  }
+  .dm-rivais.n3 .dm-rival-pecas {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dm-fala {
+    max-width: 150px;
+    font-size: 0.8rem;
+  }
+  .dm-mesa {
+    padding: 8px;
+    border-radius: 22px;
+  }
+  .dm-mesa-feltro {
+    height: clamp(270px, 42vh, 420px);
+    border-radius: 16px;
+  }
+  .dm-mesa-pecas {
+    inset: 46px 6px 48px 6px;
+  }
+  .dm-fim {
+    border-radius: 22px;
+    padding: 8px;
+  }
+  .dm-fim-mao {
+    grid-template-columns: auto 1fr auto;
+    padding: 4px 8px;
+  }
+  .dm-fim-quem b {
+    display: none;
+  }
+  .dm-fim-peca .dm-peca-solta {
+    width: 15px;
+  }
+  .dm-fim-foto {
+    height: 86px;
+  }
+  .dm-fim h3 {
+    font-size: 1.3rem;
+  }
+  .dm-fim-caixa {
+    padding: 12px 10px;
+  }
+  .dm-peca-solta {
+    width: 40px;
+  }
+  .dm-mao {
+    gap: 6px;
+    min-height: 90px;
+  }
+  .dm-voce {
+    margin-top: 10px;
+    padding: 8px 8px 10px;
+  }
+  .dm-voce-topo {
+    margin-bottom: 6px;
+  }
+  .dm-placar {
+    margin-bottom: 6px;
+  }
+  .dm-rivais {
+    padding-top: 14px;
+    margin-bottom: 8px;
+  }
+  .dm-placar-nome {
+    font-size: 0.9rem;
+  }
+}
+
+/* balão das pontas não sai da tela */
+.dm-rivais.n2 .dm-rival:first-child .dm-fala,
+.dm-rivais.n3 .dm-rival:first-child .dm-fala {
+  left: 4px;
+  transform: translate(0, -6px) scale(0.9);
+}
+.dm-rivais.n2 .dm-rival:first-child .dm-fala.mostrar,
+.dm-rivais.n3 .dm-rival:first-child .dm-fala.mostrar {
+  transform: translate(0, 0) scale(1);
+}
+.dm-rivais.n2 .dm-rival:last-child .dm-fala,
+.dm-rivais.n3 .dm-rival:last-child .dm-fala {
+  left: auto;
+  right: 4px;
+  transform: translate(0, -6px) scale(0.9);
+}
+.dm-rivais.n2 .dm-rival:last-child .dm-fala.mostrar,
+.dm-rivais.n3 .dm-rival:last-child .dm-fala.mostrar {
+  transform: translate(0, 0) scale(1);
+}
+.dm-rivais.n2 .dm-rival:first-child .dm-fala::before,
+.dm-rivais.n3 .dm-rival:first-child .dm-fala::before {
+  left: 40px;
+}
+.dm-rivais.n2 .dm-rival:last-child .dm-fala::before,
+.dm-rivais.n3 .dm-rival:last-child .dm-fala::before {
+  left: auto;
+  right: 34px;
+}
