@@ -497,49 +497,38 @@ h1, h2, h3, h4,
 .heroi .tenis { fill: #1b2340; }
 .heroi .vapor { display: none; fill: #fff; }
 
-/* qual rosto e quais braços aparecem */
-.heroi .var { display: none; }
-.heroi.rosto-normal .f-normal,
-.heroi.rosto-preocupado .f-preocupado,
-.heroi.rosto-assustado .f-assustado,
-.heroi .b-normal { display: inline; }
+/* qual pose aparece */
+.heroi .pose,
+.heroi .laco-frente { display: none; }
+.heroi.rosto-normal .p-normal,
+.heroi.rosto-preocupado .p-preocupado,
+.heroi.rosto-assustado .p-assustado { display: inline; }
 
-.heroi.reage-acerto .rosto,
-.heroi.reage-acerto .bracos,
-.heroi.reage-erro .rosto,
-.heroi.reage-erro .bracos,
-.heroi.ganhou .rosto,
-.heroi.ganhou .bracos,
-.heroi.perdeu .rosto,
-.heroi.perdeu .bracos { display: none; }
+.heroi.reage-acerto .pose,
+.heroi.reage-erro .pose,
+.heroi.ganhou .pose,
+.heroi.perdeu .pose { display: none; }
 
-.heroi.reage-acerto .f-feliz,
-.heroi.reage-acerto .b-feliz,
-.heroi.ganhou .f-feliz,
-.heroi.ganhou .b-feliz { display: inline; }
-
-.heroi.reage-erro .f-bravo,
-.heroi.reage-erro .b-bravo,
-.heroi.reage-erro .vapor { display: inline; }
-.heroi.reage-erro .vermelho { opacity: 0.35; }
-
-.heroi.perdeu .f-enforcado,
-.heroi.perdeu .b-enforcado { display: inline; }
+.heroi.reage-acerto .p-feliz,
+.heroi.ganhou .p-feliz { display: inline; }
+.heroi.reage-erro .p-bravo { display: inline; }
+.heroi.perdeu .p-tonto,
+.heroi.perdeu .laco-frente { display: inline; }
 .heroi.perdeu .sombra { display: none; }
+
+.heroi .laco-frente { fill: none; stroke: #ecd3a0; stroke-width: 3.5; }
 
 /* movimentos */
 .heroi.andando .heroi-corpo { animation: fc-anda 0.3s ease-in-out 3; }
 .heroi.reage-acerto .heroi-corpo { animation: fc-pula 0.5s ease-out 2; }
+.heroi.reage-acerto .sombra,
+.heroi.ganhou .sombra { opacity: 0.6; }
 .heroi.ganhou .heroi-corpo { animation: fc-pula 0.6s ease-out infinite; }
 .heroi.reage-erro .heroi-corpo { animation: fc-bravo 0.4s ease-in-out 2; }
 .heroi.reage-erro .vapor { animation: fc-vapor 0.8s ease-out infinite; }
 .heroi.perdeu .heroi-corpo {
-  transform-origin: 0px -100px;
+  transform-origin: -1px -110px;
   animation: fc-balanca 2.4s ease-in-out infinite;
-}
-.heroi.perdeu .cabeca {
-  transform-origin: 0px -36px;
-  transform: rotate(12deg);
 }
 
 @keyframes fc-anda {

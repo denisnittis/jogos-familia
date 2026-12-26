@@ -1,4 +1,5 @@
-// Desenho da Forca: cenário fixo e um personagem inteiro que, a cada erro,
+// Desenho da Forca: cenário fixo e um personagem inteiro (imagens geradas no
+// Google Flow, em img/forca/) que, a cada erro,
 // fica bravo e dá um passo em direção à forca. No último erro ele é
 // enforcado (em estilo de desenho animado). A cada acerto ele comemora.
 
@@ -13,7 +14,7 @@ const POSICOES_HEROI = [
   [86, 183],
   [106, 182],
   [130, 172],
-  [156, 127],
+  [157, 137],
 ];
 
 const CORACAO =
@@ -43,58 +44,18 @@ const CENARIO_FORCA =
   '<g class="fc-corda"><path d="M156 27V88"/><path class="trama" d="M156 27V88"/><rect x="151" y="24" width="10" height="7" rx="2"/>' +
   '<ellipse class="laco" cx="156" cy="94" rx="7" ry="6"/></g>';
 
-// O personagem é desenhado com os pés na origem (0,0).
-// Rostos e braços têm várias versões; o CSS mostra a certa conforme a situação.
+// O personagem (ilustrado no Google Flow) tem uma imagem para cada pose,
+// com os pés na origem (0,0). O CSS mostra a pose certa conforme a situação.
 const HEROI_FORCA =
   '<g class="heroi-corpo">' +
-  '<ellipse class="sombra" cx="0" cy="0" rx="15" ry="3.2"/>' +
-  // pernas e tênis
-  '<path class="calca" d="M-5 -17V-5M5 -17V-5"/>' +
-  '<path class="tenis" d="M-12 -1.5q0-6 6-6h3v7.5h-9z"/><path class="tenis" d="M12 -1.5q0-6-6-6h-3v7.5h9z"/>' +
-  // braços (atrás do corpo nas poses abertas)
-  '<g class="var bracos b-normal"><path class="manga" d="M-10 -32Q-16 -26 -16 -19"/><path class="manga" d="M10 -32Q16 -26 16 -19"/>' +
-  '<circle class="pele contorno" cx="-16" cy="-17" r="3.6"/><circle class="pele contorno" cx="16" cy="-17" r="3.6"/></g>' +
-  '<g class="var bracos b-feliz"><path class="manga" d="M-10 -32Q-19 -38 -20 -48"/><path class="manga" d="M10 -32Q19 -38 20 -48"/>' +
-  '<circle class="pele contorno" cx="-20" cy="-50" r="3.8"/><circle class="pele contorno" cx="20" cy="-50" r="3.8"/></g>' +
-  '<g class="var bracos b-bravo"><path class="manga" d="M-10 -32Q-21 -27 -13 -21"/><path class="manga" d="M10 -32Q21 -27 13 -21"/>' +
-  '<circle class="pele contorno" cx="-12" cy="-21" r="3.8"/><circle class="pele contorno" cx="12" cy="-21" r="3.8"/></g>' +
-  '<g class="var bracos b-enforcado"><path class="manga" d="M-10 -32Q-13 -25 -12 -17"/><path class="manga" d="M10 -32Q13 -25 12 -17"/>' +
-  '<circle class="pele contorno" cx="-12" cy="-15" r="3.4"/><circle class="pele contorno" cx="12" cy="-15" r="3.4"/></g>' +
-  // corpo: camiseta com estrela e bermuda
-  '<path class="bermuda contorno" d="M-11 -21h22l1 6h-8l-3-2-3 2h-10z"/>' +
-  '<path class="camisa contorno" d="M-11 -18Q-13 -32 -6 -35Q0 -37 6 -35Q13 -32 11 -18Q0 -15 -11 -18z"/>' +
-  '<path class="estrela" d="M0 -30l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/>' +
-  // cabeça
-  '<g class="cabeca">' +
-  '<circle class="pele contorno" cx="-17" cy="-54" r="4"/><circle class="pele contorno" cx="17" cy="-54" r="4"/>' +
-  '<circle class="pele contorno" cx="0" cy="-54" r="18"/>' +
-  '<path class="cabelo" d="M-18 -55Q-19 -74 0 -74Q19 -74 18 -55Q15 -64 7 -65Q5 -60 -3 -62Q-11 -63 -18 -55z"/>' +
-  '<path class="cabelo" d="M-2 -73q3-6 8-5q-3 2-3 5z"/>' +
-  '<circle class="bochecha" cx="-10" cy="-48" r="3.2"/><circle class="bochecha" cx="10" cy="-48" r="3.2"/>' +
-  '<circle class="vermelho" cx="0" cy="-54" r="17.5"/>' +
-  // rostos
-  '<g class="var rosto f-normal"><ellipse class="olho" cx="-6" cy="-55" rx="3.6" ry="4.4"/><ellipse class="olho" cx="6" cy="-55" rx="3.6" ry="4.4"/>' +
-  '<circle class="pupila" cx="-5.4" cy="-54.4" r="2.3"/><circle class="pupila" cx="6.6" cy="-54.4" r="2.3"/>' +
-  '<circle class="brilho" cx="-4.6" cy="-55.6" r=".8"/><circle class="brilho" cx="7.4" cy="-55.6" r=".8"/>' +
-  '<path class="traco" d="M-5 -46q5 4 10 0"/></g>' +
-  '<g class="var rosto f-preocupado"><ellipse class="olho" cx="-6" cy="-55" rx="3.6" ry="4.4"/><ellipse class="olho" cx="6" cy="-55" rx="3.6" ry="4.4"/>' +
-  '<circle class="pupila" cx="-6" cy="-54" r="2.3"/><circle class="pupila" cx="6" cy="-54" r="2.3"/>' +
-  '<path class="traco" d="M-10 -62l6 -1.5M10 -62l-6 -1.5"/><path class="traco" d="M-5 -45q2.5-2 5 0t5 0"/></g>' +
-  '<g class="var rosto f-assustado"><ellipse class="olho" cx="-6" cy="-55" rx="4.2" ry="5"/><ellipse class="olho" cx="6" cy="-55" rx="4.2" ry="5"/>' +
-  '<circle class="pupila" cx="-6" cy="-55" r="1.5"/><circle class="pupila" cx="6" cy="-55" r="1.5"/>' +
-  '<path class="traco" d="M-11 -63l6 -2.5M11 -63l-6 -2.5"/><ellipse class="boca" cx="0" cy="-45" rx="3.2" ry="3.8"/>' +
-  '<path class="suor" d="M15 -64q-3 5 0 7q3-2 0-7z"/></g>' +
-  '<g class="var rosto f-feliz"><path class="traco grosso" d="M-10 -55q4-5 8 0M2 -55q4-5 8 0"/>' +
-  '<path class="boca" d="M-7 -48h14q-1 9-7 9t-7-9z"/><path class="lingua" d="M-3.5 -41.5q3.5-3 7 0q-3.5 2.5-7 0z"/></g>' +
-  '<g class="var rosto f-bravo"><path class="traco grosso" d="M-11 -63l8 3M11 -63l-8 3"/>' +
-  '<ellipse class="olho" cx="-6" cy="-55" rx="3.4" ry="3"/><ellipse class="olho" cx="6" cy="-55" rx="3.4" ry="3"/>' +
-  '<circle class="pupila" cx="-5.6" cy="-54.6" r="2"/><circle class="pupila" cx="5.6" cy="-54.6" r="2"/>' +
-  '<rect class="dentes contorno-fino" x="-6" y="-47.5" width="12" height="5" rx="1.5"/><path class="contorno-fino" d="M-2 -47.5v5M2 -47.5v5M-6 -45h12"/></g>' +
-  '<g class="var rosto f-enforcado"><path class="traco grosso" d="M-9 -58l5 5M-4 -58l-5 5M4 -58l5 5M9 -58l-5 5"/>' +
-  '<path class="traco" d="M-5 -46q5 -2 10 0"/><path class="lingua" d="M1 -46q1 6 4 5q2-2 0-5z"/></g>' +
-  "</g>" +
-  // fumacinha de raiva
-  '<g class="vapor"><circle cx="-14" cy="-76" r="3.5"/><circle cx="-18" cy="-82" r="2.5"/><circle cx="14" cy="-76" r="3.5"/><circle cx="18" cy="-82" r="2.5"/></g>' +
+  '<ellipse class="sombra" cx="0" cy="0" rx="17" ry="3.6"/>' +
+  '<image class="pose p-normal" href="img/forca/normal.webp" x="-19.9" y="-86.8" width="40.0" height="89.1"/>' +
+  '<image class="pose p-preocupado" href="img/forca/preocupado.webp" x="-20.0" y="-86.8" width="40.0" height="89.1"/>' +
+  '<image class="pose p-assustado" href="img/forca/assustado.webp" x="-20.0" y="-86.8" width="39.8" height="89.1"/>' +
+  '<image class="pose p-feliz" href="img/forca/feliz.webp" x="-27.1" y="-86.8" width="51.7" height="89.1"/>' +
+  '<image class="pose p-bravo" href="img/forca/bravo.webp" x="-24.1" y="-86.8" width="47.7" height="89.1"/>' +
+  '<image class="pose p-tonto" href="img/forca/tonto.webp" x="-22.1" y="-86.8" width="39.2" height="89.1"/>' +
+  '<ellipse class="laco-frente" cx="-1" cy="-43" rx="7.5" ry="3.8"/>' +
   "</g>";
 
 const CONFETES =
