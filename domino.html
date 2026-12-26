@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dominó - Jogos da Família</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#1247c4" />
+<link rel="icon" href="icones/icone-192.png" />
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="Jogos" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
+<link rel="stylesheet" href="css/style.css?v=16" />
+<link rel="stylesheet" href="css/domino.css?v=1" />
+<script>
+  if (!localStorage.getItem("ff_user")) {
+    window.location.href = "index.html";
+  }
+</script>
+</head>
+<body>
+<div class="page-wrap dm-pagina">
+  <div class="top-bar">
+    <h2><span class="titulo-icone icone-domino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M7 12h10"/><circle cx="12" cy="7" r=".9" fill="currentColor"/><circle cx="10" cy="15.5" r=".9" fill="currentColor"/><circle cx="14" cy="18.5" r=".9" fill="currentColor"/></svg></span>Dominó</h2>
+    <div class="actions">
+      <button class="btn btn-secondary btn-som" id="btnSom" type="button" title="Desligar som"></button>
+      <a class="btn btn-secondary" href="home.html">← Menu</a>
+      <button class="btn btn-danger" id="btnSair">Sair</button>
+    </div>
+  </div>
+
+  <div class="game-card dm-card">
+    <div class="dm-modos" id="seletorModo">
+      <button class="btn btn-primary" id="btnModoCpu" type="button">Contra o computador</button>
+      <button class="btn btn-secondary" id="btnModoOnline" type="button">Online</button>
+    </div>
+
+    <!-- Contra o computador: quem senta na mesa -->
+    <div id="areaConfig" class="dm-config">
+      <h3 class="dm-titulo">Quem vai jogar com você?</h3>
+      <p class="dm-sub">Toque para chamar ou tirar da mesa. Com 4 jogadores é em duplas.</p>
+      <div class="dm-convidados" id="convidados"></div>
+      <p class="dm-aviso-duplas" id="avisoDuplas"></p>
+      <button class="btn btn-primary btn-grande dm-btn-comecar" id="btnComecar" type="button">Começar partida</button>
+      <details class="dm-regras">
+        <summary>Como se joga</summary>
+        <p>Cada um recebe 7 peças. Na sua vez, encaixe uma peça numa das pontas da mesa com o mesmo número. Sem peça que encaixe, você compra do monte; se o monte acabou, passa a vez. Quem jogar a última peça bate e ganha a rodada.</p>
+        <p><b>Batida</b> vale 1 ponto, <b>batida de carroça</b> 2, <b>lá e lô</b> (a última peça servia nas duas pontas) 3 e <b>batida cruzada</b> (carroça que servia nas duas pontas) 4. Se ninguém conseguir jogar, o jogo tranca e ganha quem tem menos pontos na mão. Quem fizer 6 pontos primeiro vence a partida.</p>
+      </details>
+    </div>
+
+    <!-- Online: lobby -->
+    <div id="areaOnlineLobby" class="dm-config" style="display: none">
+      <h3 class="dm-titulo">Dominó online</h3>
+      <p class="dm-sub">Crie uma sala e chame até 3 pessoas da família, ou entre numa sala aberta.</p>
+      <button class="btn btn-primary btn-grande" id="btnCriarSala" type="button">Criar sala</button>
+      <div class="dm-painel">
+        <h4>Salas abertas</h4>
+        <div id="listaSalas"><p class="dm-vazio">Nenhuma sala aberta no momento.</p></div>
+      </div>
+    </div>
+
+    <!-- Online: sala de espera -->
+    <div id="areaOnlineEspera" class="dm-config" style="display: none">
+      <h3 class="dm-titulo">Sala de <span id="esperaCriador"></span></h3>
+      <p class="dm-sub" id="esperaTexto">Esperando a turma chegar (2 a 4 jogadores)...</p>
+      <div class="dm-jogadores-espera" id="esperaJogadores"></div>
+      <p class="dm-aviso-duplas" id="esperaDuplas"></p>
+      <button class="btn btn-primary btn-grande" id="btnComecarOnline" type="button">Começar partida</button>
+      <p class="dm-sub" id="esperaSoCriador" style="display: none">Quem criou a sala começa a partida.</p>
+      <div class="dm-botoes-pequenos">
+        <button class="btn btn-secondary" id="btnSairEspera" type="button">Sair da sala</button>
+      </div>
+    </div>
+
+    <!-- Partida (os dois modos) -->
+    <div id="areaJogo" class="dm-jogo" style="display: none">
+      <div class="dm-placar" id="placar"></div>
+      <div class="dm-rivais" id="rivais"></div>
+
+      <div class="dm-mesa" id="mesa">
+        <div class="dm-mesa-feltro">
+          <div class="dm-mesa-pecas" id="mesaPecas"></div>
+          <button class="dm-monte" id="monte" type="button" aria-label="Comprar peça do monte">
+            <span class="dm-monte-pilha"><i></i><i></i><i></i></span>
+            <span class="dm-monte-texto"><b id="monteQtd">0</b> no monte</span>
+          </button>
+          <div class="dm-toast" id="toast" aria-live="polite"></div>
+        </div>
+        <div class="dm-fim" id="fimRodada" style="display: none"></div>
+      </div>
+
+      <div class="dm-voce" id="voce">
+        <div class="dm-voce-topo">
+          <span class="dm-voce-quem" id="voceQuem"></span>
+          <span class="dm-status" id="status"></span>
+        </div>
+        <div class="dm-mao" id="mao"></div>
+        <div class="dm-acoes">
+          <button class="btn btn-primary dm-btn-comprar" id="btnComprar" type="button" style="display: none">Comprar peça</button>
+        </div>
+      </div>
+
+      <div class="dm-botoes-pequenos">
+        <button class="btn btn-secondary" id="btnSairPartida" type="button">Sair da partida</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js?v=2"></script>
+<script src="js/firebase-init.js?v=2"></script>
+<script src="js/auth.js?v=2"></script>
+<script src="js/online.js?v=2"></script>
+<script src="js/sons.js?v=1"></script>
+<script src="js/domino-regras.js?v=1"></script>
+<script src="js/domino-mesa.js?v=1"></script>
+<script src="js/domino.js?v=1"></script>
+<script>
+  document.getElementById("btnSair").addEventListener("click", logout);
+</script>
+</body>
+</html>

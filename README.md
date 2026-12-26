@@ -1,7 +1,12 @@
 # Jogos da Família
 
 Site simples com login e alguns joguinhos: Forca, Jogo da Velha, Batalha
-Naval, Stop e Show do Milhão.
+Naval, Stop, Jogo da Memória, Show do Milhão e Dominó.
+
+O **Dominó** tem 28 peças (do 0-0 ao 6-6), de 2 a 4 jogadores (com 4 é em
+duplas), contra o computador (Vô Tonico, Vó Zica e Tio Bento, desenhados no
+Google Flow) ou online. As regras ficam em `js/domino-regras.js`, o desenho
+da mesa em `js/domino-mesa.js` e a tela em `js/domino.js`.
 
 O **Show do Milhão** é o do jogo de Mega Drive (Show do Milhão Vol. 1 e 2,
 Tectoy 2001): as 1.989 perguntas dos dois volumes (sem repetições) e os sons
@@ -87,6 +92,7 @@ velha.html              → jogo da velha (2 jogadores, vs computador ou online 
 milhao.html             → show do milhão (perguntas, sons e lógica, tudo na página)
 batalha.html            → batalha naval (vs computador ou online 1x1)
 stop.html               → stop / adedonha (sala em grupo, 2+ jogadores)
+memoria.html            → jogo da memória com animais (sozinho, 2 jogadores ou contra a Coruja)
 css/style.css           → estilos de todas as páginas
 js/auth.js              → lógica de login/logout e lista de usuários
 js/firebase-config.js   → chaves do SEU projeto Firebase (ver FIREBASE_SETUP.md)
@@ -96,6 +102,7 @@ js/forca.js             → lógica do jogo da forca
 js/velha.js             → lógica do jogo da velha
 js/batalha.js           → lógica da batalha naval
 js/stop.js              → lógica do stop (categorias, cronômetro, pontuação)
+js/memoria.js           → lógica do jogo da memória (cartas, níveis, Coruja, sons)
 sons/milhao/            → sons do show do milhão (sNN.mp3, extraídos da ROM)
 ```
 

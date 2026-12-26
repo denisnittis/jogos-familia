@@ -7,6 +7,97 @@ const LINHAS_VENCEDORAS = [
 ];
 
 /* ========================================================================
+   PEÇAS, ROBÔ E SONS
+   ======================================================================== */
+
+// X e O desenhados em SVG; a peça nova aparece "sendo desenhada".
+const PECA_X =
+  '<svg class="peca peca-x" viewBox="0 0 100 100" aria-hidden="true"><path d="M27 27L73 73"/><path d="M73 27L27 73"/></svg>';
+const PECA_O =
+  '<svg class="peca peca-o" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="25"/></svg>';
+const NOME_PECA = { X: "xis", O: "bola" };
+
+// O robô adversário (ilustrado no Google Flow) muda de cara conforme o jogo.
+const EXPRESSOES_ROBO = ["neutro", "pensando", "feliz", "triste", "surpreso", "bravo"];
+let timerRobo = null;
+function rostoRobo(expressao, duracaoMs) {
+  const img = document.querySelector("#avatarO .robo");
+  if (!img) return;
+  const mudou = img.dataset.expr !== expressao;
+  img.dataset.expr = expressao;
+  img.src = "img/velha/robo-" + expressao + ".webp?v=1";
+  if (mudou && expressao !== "neutro") {
+    img.classList.remove("reage");
+    void img.offsetWidth; // reinicia a animação
+    img.classList.add("reage");
+  }
+  img.alt = "Robô " + expressao;
+  clearTimeout(timerRobo);
+  if (duracaoMs) timerRobo = setTimeout(() => rostoRobo(jogadorAtual === "O" && !fimDeJogoLocal ? "pensando" : "neutro"), duracaoMs);
+}
+// pré-carrega as caras para não piscar na troca
+EXPRESSOES_ROBO.forEach((e) => (new Image().src = "img/velha/robo-" + e + ".webp?v=1"));
+
+const som = criarSons("velha-som", "btnSom");
+function somPeca(valor) {
+  som.tocar((c, t) => {
+    if (valor === "X") {
+      som.nota(c, t, 0.12, "triangle", 740, 0.3, 980);
+      som.nota(c, t + 0.06, 0.14, "triangle", 980, 0.22, 740);
+    } else {
+      som.nota(c, t, 0.22, "sine", 520, 0.4, 660);
+      som.nota(c, t, 0.22, "triangle", 1040, 0.08);
+    }
+  });
+}
+
+function escaparHtml(texto) {
+  return String(texto).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+// Preenche as 9 casas de um tabuleiro. "nova" é a casa da última jogada (anima).
+function desenharCasas(el, valorDe, nova, linha, podeJogar, aoJogar) {
+  el.innerHTML = "";
+  for (let i = 0; i < 9; i++) {
+    const valor = valorDe(i);
+    const btn = document.createElement("button");
+    btn.className = "velha-cel";
+    if (valor) btn.classList.add(valor === "X" ? "simbolo-x" : "simbolo-o");
+    if (valor && i === nova) btn.classList.add("nova");
+    if (linha && linha.includes(i)) btn.classList.add("vencedora");
+    btn.innerHTML = valor === "X" ? PECA_X : valor === "O" ? PECA_O : "";
+    btn.setAttribute("aria-label", valor ? NOME_PECA[valor] : "casa vazia " + (i + 1));
+    btn.disabled = !!valor || !podeJogar;
+    if (!valor && podeJogar) btn.addEventListener("click", () => aoJogar(i));
+    el.appendChild(btn);
+  }
+}
+
+// Risco por cima das 3 casas vencedoras.
+function desenharLinhaVitoria(svg, linha, vencedor) {
+  if (!linha) {
+    svg.innerHTML = "";
+    svg.dataset.linha = "";
+    return;
+  }
+  const chave = linha.join("");
+  if (svg.dataset.linha === chave) return;
+  svg.dataset.linha = chave;
+  const centro = (i) => [(i % 3) * 110 + 50, Math.floor(i / 3) * 110 + 50];
+  let [x1, y1] = centro(linha[0]);
+  let [x2, y2] = centro(linha[2]);
+  const dx = (x2 - x1) * 0.14;
+  const dy = (y2 - y1) * 0.14;
+  x1 -= dx; y1 -= dy; x2 += dx; y2 += dy;
+  svg.innerHTML =
+    '<line class="risco ' + (vencedor === "X" ? "risco-x" : "risco-o") + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
+}
+
+function htmlAvatar(simbolo) {
+  return simbolo === "X" ? PECA_X : PECA_O;
+}
+
+/* ========================================================================
    MODOS LOCAL (2 jogadores no mesmo aparelho) e CONTRA O COMPUTADOR
    ======================================================================== */
 
@@ -18,6 +109,7 @@ let placarLocal = { X: 0, O: 0, empate: 0 };
 let quemComecaLocal = "X"; // alterna a cada partida
 let partidaLocalId = 0; // invalida jogadas do computador agendadas para uma partida que já acabou
 let nivelCpu = lerNivelSalvo();
+let ultimaJogadaLocal = -1;
 
 const elBoard = document.getElementById("board");
 const elStatus = document.getElementById("status");
@@ -35,26 +127,36 @@ function lerNivelSalvo() {
 function montarTabuleiro() {
   const linha = fimDeJogoLocal ? linhaVencedora(tabuleiro) : null;
   const vezDoCpu = modoCpu && jogadorAtual === "O";
-  elBoard.innerHTML = "";
-  tabuleiro.forEach((valor, i) => {
-    const btn = document.createElement("button");
-    btn.className = "velha-cel";
-    if (valor) btn.classList.add(valor === "X" ? "simbolo-x" : "simbolo-o");
-    if (linha && linha.includes(i)) btn.classList.add("vencedora");
-    btn.textContent = valor || "";
-    btn.disabled = !!valor || fimDeJogoLocal || vezDoCpu;
-    btn.addEventListener("click", () => {
+  desenharCasas(
+    elBoard,
+    (i) => tabuleiro[i],
+    ultimaJogadaLocal,
+    linha,
+    !fimDeJogoLocal && !vezDoCpu,
+    (i) => {
       if (modoCpu && jogadorAtual === "O") return; // vez do computador
       jogarLocal(i);
-    });
-    elBoard.appendChild(btn);
+    }
+  );
+  desenharLinhaVitoria(document.getElementById("linhaLocal"), linha, linha ? tabuleiro[linha[0]] : null);
+  // destaca de quem é a vez (ou quem ganhou)
+  const vencedor = linha ? tabuleiro[linha[0]] : null;
+  ["X", "O"].forEach((simbolo) => {
+    const card = document.getElementById("card" + simbolo);
+    card.classList.toggle("vez", !fimDeJogoLocal && jogadorAtual === simbolo);
+    card.classList.toggle("venceu", vencedor === simbolo);
   });
 }
 
 function jogarLocal(indice) {
   if (fimDeJogoLocal || tabuleiro[indice]) return;
 
+  // o jogador tirou do robô uma vitória certa? o robô fica bravo
+  const bloqueouRobo = modoCpu && jogadorAtual === "X" && encontrarJogadaDecisiva("O") === indice;
+
   tabuleiro[indice] = jogadorAtual;
+  ultimaJogadaLocal = indice;
+  somPeca(jogadorAtual);
 
   const vencedor = checarVencedorArray(tabuleiro);
   if (vencedor) {
@@ -67,6 +169,10 @@ function jogarLocal(indice) {
   jogadorAtual = jogadorAtual === "X" ? "O" : "X";
   montarTabuleiro();
   atualizarStatusLocal();
+  if (modoCpu) {
+    if (bloqueouRobo) rostoRobo("bravo", 1300);
+    else rostoRobo(jogadorAtual === "O" ? "pensando" : "neutro");
+  }
   agendarCpuSeForAVez();
 }
 
@@ -75,7 +181,7 @@ function agendarCpuSeForAVez() {
     const partida = partidaLocalId;
     setTimeout(() => {
       if (partida === partidaLocalId) jogadaCpu();
-    }, 450);
+    }, 700);
   }
 }
 
@@ -194,13 +300,22 @@ function finalizarLocal(resultado) {
   montarTabuleiro();
   if (resultado === "empate") {
     placarLocal.empate++;
-    elStatus.textContent = "🤝 Empate!";
+    elStatus.textContent = "Deu velha! Empate.";
+    elStatus.className = "status-msg empate";
+    som.tocar(som.comuns.empate);
+    if (modoCpu) rostoRobo("surpreso");
   } else {
     placarLocal[resultado]++;
     if (modoCpu) {
-      elStatus.textContent = resultado === "X" ? "🎉 Você venceu!" : "🤖 O computador venceu!";
+      const voceGanhou = resultado === "X";
+      elStatus.textContent = voceGanhou ? "🎉 Você venceu o robô!" : "🤖 O robô venceu!";
+      elStatus.className = "status-msg " + (voceGanhou ? "win" : "lose");
+      som.tocar(voceGanhou ? som.comuns.vitoria : som.comuns.derrota);
+      rostoRobo(voceGanhou ? "triste" : "feliz");
     } else {
-      elStatus.textContent = `🎉 Jogador ${resultado} venceu!`;
+      elStatus.textContent = `🎉 ${resultado === "X" ? "Xis" : "Bola"} venceu!`;
+      elStatus.className = "status-msg win";
+      som.tocar(som.comuns.vitoria);
     }
   }
   atualizarPlacarLocal();
@@ -208,10 +323,11 @@ function finalizarLocal(resultado) {
 
 function atualizarStatusLocal() {
   if (fimDeJogoLocal) return;
+  elStatus.className = "status-msg";
   if (modoCpu) {
-    elStatus.textContent = jogadorAtual === "X" ? "Sua vez (você é o ❌)" : "Vez do computador...";
+    elStatus.textContent = jogadorAtual === "X" ? "Sua vez!" : "O robô está pensando...";
   } else {
-    elStatus.textContent = `Vez do jogador ${jogadorAtual}`;
+    elStatus.textContent = `Vez do ${jogadorAtual === "X" ? "Xis" : "Bola"}`;
   }
 }
 
@@ -223,12 +339,14 @@ function atualizarPlacarLocal() {
 
 function novaPartidaLocal() {
   partidaLocalId++;
+  ultimaJogadaLocal = -1;
   tabuleiro = Array(9).fill(null);
   jogadorAtual = quemComecaLocal;
   quemComecaLocal = quemComecaLocal === "X" ? "O" : "X";
   fimDeJogoLocal = false;
   montarTabuleiro();
   atualizarStatusLocal();
+  if (modoCpu) rostoRobo(jogadorAtual === "O" ? "pensando" : "neutro");
   agendarCpuSeForAVez();
 }
 
@@ -239,8 +357,13 @@ function definirModoLocal(cpu) {
   btnModo2p.classList.toggle("btn-primary", !cpu);
   btnModo2p.classList.toggle("btn-secondary", cpu);
   document.getElementById("nivelCpu").style.display = cpu ? "flex" : "none";
-  document.getElementById("rotuloPlacarX").textContent = cpu ? "Você ❌" : "❌";
-  document.getElementById("rotuloPlacarO").textContent = cpu ? "🤖 ⭕" : "⭕";
+  document.getElementById("rotuloPlacarX").textContent = cpu ? "Você" : "Xis";
+  document.getElementById("rotuloPlacarO").textContent = cpu ? "Robô" : "Bola";
+  document.getElementById("avatarX").innerHTML = htmlAvatar("X");
+  document.getElementById("avatarO").innerHTML = cpu
+    ? '<img class="robo" src="img/velha/robo-neutro.webp?v=1" alt="Robô" /><span class="mini-peca">' + PECA_O + "</span>"
+    : htmlAvatar("O");
+  document.getElementById("cardO").classList.toggle("com-robo", cpu);
   placarLocal = { X: 0, O: 0, empate: 0 };
   atualizarPlacarLocal();
   quemComecaLocal = "X";
@@ -302,6 +425,9 @@ function irParaModoLocal(cpu) {
 
 function irParaModoOnline() {
   if (modoPrincipal !== "online") {
+    // cancela uma jogada do robô que estivesse agendada (som e rosto não vazam para o online)
+    partidaLocalId++;
+    clearTimeout(timerRobo);
     areaLocal.style.display = "none";
     montarSelectOponentes();
     escutarConvites(JOGO, renderizarConvites);
@@ -447,22 +573,32 @@ function renderizarSalaVelha(sala) {
 
   const meuSimbolo = sala.jogadores.X === eu ? "X" : "O";
 
-  document.getElementById("onlineJogadores").innerHTML =
-    `<span class="${meuSimbolo === "X" ? "voce" : ""}">❌ ${sala.jogadores.X}</span>` +
-    `<span class="${meuSimbolo === "O" ? "voce" : ""}">⭕ ${sala.jogadores.O}</span>`;
-
   const placar = sala.placar || {};
-  document.getElementById("onlinePlacar").innerHTML =
-    `<span>❌ ${placar[sala.jogadores.X] || 0}</span>` +
-    `<span>⭕ ${placar[sala.jogadores.O] || 0}</span>` +
-    `<span>🤝 ${placar.empates || 0}</span>`;
+  const vencedorSala = sala.vencedor === "X" || sala.vencedor === "O" ? sala.vencedor : null;
+  const cardOnline = (simbolo) => {
+    const nome = sala.jogadores[simbolo];
+    const classes = ["duelo-jogador", "lado-" + simbolo.toLowerCase()];
+    if (!sala.vencedor && sala.vez === simbolo) classes.push("vez");
+    if (vencedorSala === simbolo) classes.push("venceu");
+    return (
+      '<div class="' + classes.join(" ") + '"><div class="duelo-avatar">' + htmlAvatar(simbolo) + "</div>" +
+      '<div class="duelo-nome">' + escaparHtml(nome) + (simbolo === meuSimbolo ? " (você)" : "") + "</div>" +
+      '<div class="duelo-pontos">' + (placar[nome] || 0) + "</div></div>"
+    );
+  };
+  document.getElementById("dueloOnline").innerHTML =
+    cardOnline("X") +
+    '<div class="duelo-meio"><span class="duelo-vs">VS</span><span class="duelo-empates"><b>' +
+    (placar.empates || 0) + "</b> empates</span></div>" +
+    cardOnline("O");
+  tocarSomOnline(sala, meuSimbolo);
 
   const elStatusOnline = document.getElementById("statusOnline");
   const btnNovaOnline = document.getElementById("btnNovaOnline");
 
   if (sala.vencedor === "empate") {
-    elStatusOnline.textContent = "🤝 Empate!";
-    elStatusOnline.className = "status-msg";
+    elStatusOnline.textContent = "Deu velha! Empate.";
+    elStatusOnline.className = "status-msg empate";
     btnNovaOnline.style.display = "inline-block";
   } else if (sala.vencedor === "X" || sala.vencedor === "O") {
     const nomeVencedor = sala.jogadores[sala.vencedor];
@@ -480,27 +616,31 @@ function renderizarSalaVelha(sala) {
   renderizarBoardOnline(sala, meuSimbolo);
 }
 
+// Toca o som do que mudou desde a última vez que a sala foi desenhada.
+let ultimoTabOnline = null;
+let ultimaJogadaOnline = -1;
+function tocarSomOnline(sala, meuSimbolo) {
+  const tab = sala.tabuleiro || {};
+  const atual = Array.from({ length: 9 }, (_, i) => tab[i] || "");
+  const antes = ultimoTabOnline;
+  ultimoTabOnline = atual;
+  ultimaJogadaOnline = -1;
+  if (!antes) return;
+  const nova = atual.findIndex((v, i) => v && !antes[i]);
+  if (nova === -1) return;
+  ultimaJogadaOnline = nova;
+  if (sala.vencedor === "empate") som.tocar(som.comuns.empate);
+  else if (sala.vencedor) som.tocar(sala.vencedor === meuSimbolo ? som.comuns.vitoria : som.comuns.derrota);
+  else somPeca(atual[nova]);
+}
+
 function renderizarBoardOnline(sala, meuSimbolo) {
-  const board = document.getElementById("boardOnline");
-  board.innerHTML = "";
   const tab = sala.tabuleiro || {};
   const fimDeJogoOnline = !!sala.vencedor;
   const minhaVez = sala.vez === meuSimbolo && !fimDeJogoOnline;
   const linha = fimDeJogoOnline ? linhaVencedora(tab) : null;
-
-  for (let i = 0; i < 9; i++) {
-    const valor = tab[i] || "";
-    const btn = document.createElement("button");
-    btn.className = "velha-cel";
-    if (valor) btn.classList.add(valor === "X" ? "simbolo-x" : "simbolo-o");
-    if (linha && linha.includes(i)) btn.classList.add("vencedora");
-    btn.textContent = valor;
-    btn.disabled = !!valor || !minhaVez;
-    if (!valor && minhaVez) {
-      btn.addEventListener("click", () => jogarOnline(i));
-    }
-    board.appendChild(btn);
-  }
+  desenharCasas(document.getElementById("boardOnline"), (i) => tab[i] || "", ultimaJogadaOnline, linha, minhaVez, jogarOnline);
+  desenharLinhaVitoria(document.getElementById("linhaOnline"), linha, linha ? tab[linha[0]] : null);
 }
 
 function jogarOnline(indice) {

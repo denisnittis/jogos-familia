@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Batalha Naval - Jogos da Família</title>
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#6a3093" />
+<meta name="theme-color" content="#1247c4" />
 <link rel="icon" href="icones/icone-192.png" />
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="Jogos" />
-<link rel="stylesheet" href="css/style.css?v=3" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
+<link rel="stylesheet" href="css/style.css?v=16" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -19,17 +22,17 @@
 <body>
 <div class="page-wrap">
   <div class="top-bar">
-    <h2>🚢 Batalha Naval</h2>
+    <h2><span class="titulo-icone icone-batalha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18l-2.5 4.5h-13z"/><path d="M7 14v-4h8v4M10 10V6h3v4M13 7l3 1.5"/><path d="M2 21.5c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/></svg></span>Batalha Naval</h2>
     <div class="actions">
-      <button class="btn btn-secondary" id="btnSom" type="button">🔊</button>
-      <a class="btn btn-secondary" href="home.html">Menu</a>
+      <button class="btn btn-secondary btn-som" id="btnSom" type="button" title="Desligar som"></button>
+      <a class="btn btn-secondary" href="home.html">← Menu</a>
       <button class="btn btn-danger" id="btnSair">Sair</button>
     </div>
   </div>
 
-  <div class="game-card">
+  <div class="game-card naval-card">
     <div class="modo-jogo-select">
-      <button class="btn btn-secondary" id="btnModoCpuBatalha">Contra o Computador</button>
+      <button class="btn btn-primary" id="btnModoCpuBatalha">Contra o Almirante</button>
       <button class="btn btn-secondary" id="btnModoOnlineBatalha">Online (1 x 1)</button>
     </div>
 
@@ -57,57 +60,63 @@
     <!-- Posicionamento dos navios -->
     <div id="areaPosicionamento" style="display: none">
       <p class="sala-status" id="painelEsperaPosicionamento" style="display: none"></p>
-      <p>Selecione um navio, escolha a orientação e clique na célula onde ele deve começar.</p>
+      <div class="naval-fala-linha" id="falaPosicionamento">
+        <img class="almirante-mini" src="img/batalha/almirante-neutro.webp?v=3" alt="" />
+        <p class="naval-balao">Posicione sua frota, marujo! Escolha um navio e toque no mar.</p>
+      </div>
+      <p class="naval-dica" id="dicaPosicionamento">Escolha um navio e toque no mar onde ele deve começar.</p>
 
       <div class="naval-frota" id="frotaBotoes"></div>
 
-      <div class="online-linha" style="justify-content: center">
-        <button class="btn btn-secondary" id="btnGirar">Orientação: Horizontal ↔</button>
-        <button class="btn btn-secondary" id="btnAleatorio">Posicionar aleatoriamente</button>
-        <button class="btn btn-secondary" id="btnReiniciarPosicionamento">Reiniciar</button>
+      <div class="naval-ferramentas">
+        <button class="btn btn-secondary" id="btnGirar" type="button"></button>
+        <button class="btn btn-secondary" id="btnAleatorio" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+          Aleatório
+        </button>
+        <button class="btn btn-secondary" id="btnReiniciarPosicionamento" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+          Limpar
+        </button>
       </div>
 
-      <div class="naval-boards">
+      <div class="naval-aviso-erro" id="erroPosicionamento" role="status"></div>
+      <div class="naval-boards naval-boards-um">
         <div class="naval-coluna">
-          <h4>Seu tabuleiro</h4>
-          <div class="naval-grid" id="gridPosicionamento"></div>
+          <div class="mar" id="gridPosicionamento"></div>
         </div>
       </div>
 
-      <button class="btn btn-primary" id="btnPosPronto" disabled>Pronto para batalhar!</button>
+      <button class="btn btn-primary btn-grande" id="btnPosPronto" disabled>Pronto para batalhar!</button>
     </div>
 
     <!-- Batalha -->
     <div id="areaBatalha" style="display: none">
-      <div id="onlineInfoBatalha" style="display: none">
-        <div class="online-jogadores" id="onlineJogadoresBatalha"></div>
-        <div class="placar" id="onlinePlacarBatalha"></div>
-      </div>
+      <div class="naval-duelo" id="dueloBatalha"></div>
+      <div class="naval-fala" id="falaAlmirante" style="display: none"></div>
 
-      <div class="naval-aviso" id="avisoTiro" style="display: none"></div>
       <div class="status-msg" id="statusBatalha"></div>
+      <div class="naval-aviso" id="avisoTiro" style="display: none"></div>
 
       <div class="naval-boards">
-        <div class="naval-coluna">
-          <h4>Seu tabuleiro</h4>
-          <div class="naval-grid" id="gridMeu"></div>
-          <div class="naval-frota-status" id="frotaStatusMeu"></div>
-        </div>
-        <div class="naval-coluna">
-          <h4>Tabuleiro do inimigo</h4>
-          <div class="naval-grid" id="gridInimigo"></div>
+        <div class="naval-coluna coluna-alvo">
+          <h4 id="tituloInimigo">Mar do inimigo</h4>
+          <div class="mar" id="gridInimigo"></div>
           <div class="naval-frota-status" id="frotaStatusInimigo"></div>
+        </div>
+        <div class="naval-coluna coluna-minha">
+          <h4>Sua frota</h4>
+          <div class="mar" id="gridMeu"></div>
+          <div class="naval-frota-status" id="frotaStatusMeu"></div>
         </div>
       </div>
 
       <div class="naval-legenda">
-        <span>🟪 Seu navio</span>
-        <span>🟦 Água (errou)</span>
-        <span>🟥 Acerto</span>
-        <span>⬛ Afundado</span>
+        <span><span class="marca-legenda" data-marca="agua"></span> Água</span>
+        <span><span class="marca-legenda" data-marca="acerto"></span> Acerto</span>
       </div>
 
-      <div style="margin-top: 20px">
+      <div class="naval-fim-botoes">
         <button class="btn btn-primary" id="btnBatalhaNova" style="display: none">Jogar de novo</button>
         <button class="btn btn-secondary" id="btnSairSalaBatalha" style="display: none">Sair da sala</button>
       </div>
@@ -122,7 +131,8 @@
 <script src="js/firebase-init.js?v=2"></script>
 <script src="js/auth.js?v=2"></script>
 <script src="js/online.js?v=2"></script>
-<script src="js/batalha.js?v=3"></script>
+<script src="js/sons.js?v=1"></script>
+<script src="js/batalha.js?v=5"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>

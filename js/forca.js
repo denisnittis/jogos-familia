@@ -1,46 +1,138 @@
 const JOGO = "forca";
 
-// Partes do boneco, na ordem em que aparecem a cada erro.
-const PARTES_BONECO = [
-  '<circle cx="140" cy="62" r="16" />',
-  '<line x1="140" y1="78" x2="140" y2="128" />',
-  '<line x1="140" y1="92" x2="118" y2="112" />',
-  '<line x1="140" y1="92" x2="162" y2="112" />',
-  '<line x1="140" y1="128" x2="122" y2="158" />',
-  '<line x1="140" y1="128" x2="158" y2="158" />',
-];
-const ROSTO_TRISTE =
-  '<g class="rosto"><line x1="133" y1="57" x2="137" y2="61" /><line x1="137" y1="57" x2="133" y2="61" />' +
-  '<line x1="143" y1="57" x2="147" y2="61" /><line x1="147" y1="57" x2="143" y2="61" />' +
-  '<path d="M134 70 q6 -5 12 0" /></g>';
-
-const MAX_ERROS = PARTES_BONECO.length;
 const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const TEMPO_LETRA_MS = 60 * 1000;
 
-// Desenha a forca com "erros" partes do boneco.
-function desenharForca(el, erros) {
-  const n = Math.min(erros, MAX_ERROS);
-  if (el.dataset.erros === String(n)) return; // nada mudou
-  // só a parte nova aparece com animação
-  const anterior = Number(el.dataset.erros || 0);
-  const partes = PARTES_BONECO.slice(0, n).map((parte, i) =>
-    i >= anterior && n > anterior ? '<g class="nova">' + parte + "</g>" : parte
-  );
-  el.dataset.erros = String(n);
-  el.innerHTML =
-    '<svg viewBox="0 0 200 180" role="img" aria-label="Forca com ' + n + ' de ' + MAX_ERROS + ' erros">' +
-    '<g class="forca-poste"><line x1="20" y1="170" x2="110" y2="170" /><line x1="50" y1="170" x2="50" y2="15" />' +
-    '<line x1="48" y1="15" x2="142" y2="15" /><line x1="140" y1="15" x2="140" y2="46" />' +
-    '<line x1="50" y1="45" x2="80" y2="15" /></g>' +
-    '<g class="forca-boneco">' + partes.join("") + (n >= MAX_ERROS ? ROSTO_TRISTE : "") + "</g>" +
-    "</svg>";
+// Mostra a palavra em quadradinhos, uma linha por palavra.
+// "acertou(letra)" diz se a letra (sem acento) já foi descoberta;
+// "revelar" mostra as que faltam no fim da rodada.
+function renderizarPalavra(el, palavra, base, acertou, revelar) {
+  const antes = el._palavra === palavra ? el._mostradas : new Set();
+  let pos = 0;
+  let maior = 0;
+  const mostradas = new Set();
+  const grupos = palavra.split(" ").map((trecho) => {
+    maior = Math.max(maior, trecho.length);
+    const letras = trecho
+      .split("")
+      .map((ch) => {
+        const b = base[pos];
+        const i = pos++;
+        if (!ehLetra(b)) return '<span class="letra simbolo">' + ch + "</span>";
+        if (acertou(b)) {
+          mostradas.add(i);
+          const nova = el._palavra === palavra && !antes.has(i);
+          return '<span class="letra certa' + (nova ? " nova" : "") + '">' + ch + "</span>";
+        }
+        if (revelar) return '<span class="letra revelada">' + ch + "</span>";
+        return '<span class="letra"></span>';
+      })
+      .join("");
+    pos++; // o espaço entre as palavras
+    return '<span class="palavra-grupo">' + letras + "</span>";
+  });
+  el._palavra = palavra;
+  el._mostradas = mostradas;
+  el.style.setProperty("--n", Math.max(maior, 6));
+  el.innerHTML = grupos.join("");
 }
 
 // Tira acento e cedilha: "JACARÉ" vira "JACARE", "ONÇA" vira "ONCA".
 function semAcento(texto) {
   return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
+
+/* ========================================================================
+   SONS (feitos no próprio navegador, sem arquivos)
+   ======================================================================== */
+
+let audioCtx = null;
+let somLigado = lerLocal("forca-som", "1") !== "0";
+
+// O celular só libera o áudio depois de um toque, então o AudioContext
+// é criado (ou destravado) no primeiro toque na tela.
+function prepararAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+document.addEventListener("pointerdown", prepararAudio);
+document.addEventListener("keydown", prepararAudio);
+
+// Uma nota com envelope curto. "freqPara" faz a nota escorregar.
+function nota(ctx, inicio, duracao, tipo, freq, volume, freqPara, filtro) {
+  const osc = ctx.createOscillator();
+  osc.type = tipo;
+  osc.frequency.setValueAtTime(freq, inicio);
+  if (freqPara) osc.frequency.exponentialRampToValueAtTime(freqPara, inicio + duracao);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, inicio);
+  g.gain.exponentialRampToValueAtTime(volume, inicio + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
+  let saida = osc;
+  if (filtro) {
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.value = filtro;
+    saida = osc.connect(f);
+  }
+  saida.connect(g).connect(ctx.destination);
+  osc.start(inicio);
+  osc.stop(inicio + duracao + 0.02);
+}
+
+// tipo: "acerto", "erro", "ganhou" ou "perdeu"
+function tocarSom(tipo) {
+  if (!somLigado) return;
+  const ctx = prepararAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.01;
+
+  if (tipo === "acerto") {
+    // plim-plim: duas notas alegres subindo
+    nota(ctx, t, 0.18, "triangle", 880, 0.35);
+    nota(ctx, t + 0.08, 0.28, "triangle", 1320, 0.3);
+    nota(ctx, t + 0.08, 0.28, "sine", 2640, 0.05);
+  } else if (tipo === "erro") {
+    // bonk: nota grave que despenca
+    nota(ctx, t, 0.28, "square", 240, 0.16, 90, 900);
+    nota(ctx, t, 0.2, "sine", 120, 0.35, 60);
+  } else if (tipo === "ganhou") {
+    // fanfarra: dó-mi-sol-dó, com brilho no final
+    [523, 659, 784].forEach((f, i) => nota(ctx, t + i * 0.11, 0.2, "triangle", f, 0.3));
+    nota(ctx, t + 0.33, 0.6, "triangle", 1047, 0.32);
+    nota(ctx, t + 0.33, 0.6, "sine", 2093, 0.06);
+    nota(ctx, t + 0.45, 0.4, "sine", 1568, 0.08);
+  } else if (tipo === "perdeu") {
+    // "uó-uó-uó-uóóó" de trombone triste
+    [392, 370, 349].forEach((f, i) => nota(ctx, t + i * 0.32, 0.3, "sawtooth", f, 0.14, null, 1200));
+    nota(ctx, t + 0.96, 0.9, "sawtooth", 330, 0.14, 300, 1000);
+  }
+}
+
+const ICONE_SOM_LIGADO =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICONE_SOM_DESLIGADO =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+
+function atualizarBotaoSom() {
+  const btn = document.getElementById("btnSom");
+  btn.innerHTML = somLigado ? ICONE_SOM_LIGADO : ICONE_SOM_DESLIGADO;
+  btn.title = somLigado ? "Desligar som" : "Ligar som";
+  btn.setAttribute("aria-label", btn.title);
+}
+
+document.getElementById("btnSom").addEventListener("click", () => {
+  somLigado = !somLigado;
+  salvarLocal("forca-som", somLigado ? "1" : "0");
+  atualizarBotaoSom();
+  if (somLigado) tocarSom("acerto");
+});
+atualizarBotaoSom();
 
 /* ========================================================================
    MODO SOLO
@@ -121,7 +213,7 @@ function novaPalavra() {
   fimDeJogoSolo = false;
   elStatus.textContent = "";
   elStatus.className = "status-msg";
-  document.getElementById("categoriaAtual").textContent = "Categoria: " + categoriaAtual;
+  document.getElementById("categoriaAtual").innerHTML = "<small>Categoria</small>" + categoriaAtual;
   montarTecladoSolo();
   renderSolo();
 }
@@ -143,7 +235,8 @@ function chutarSolo(letra) {
   const botoes = elTeclado.querySelectorAll(".tecla");
   const botao = Array.from(botoes).find((b) => b.textContent === letra);
 
-  if (palavraBase.includes(letra)) {
+  const acertou = palavraBase.includes(letra);
+  if (acertou) {
     letrasCertas.add(letra);
     if (botao) botao.classList.add("certa");
   } else {
@@ -153,7 +246,10 @@ function chutarSolo(letra) {
   if (botao) botao.disabled = true;
 
   verificarFimSolo();
+  if (fimDeJogoSolo) tocarSom(acertou ? "ganhou" : "perdeu");
+  else tocarSom(acertou ? "acerto" : "erro");
   renderSolo();
+  if (!fimDeJogoSolo) reagirForca(elFigura, acertou ? "acerto" : "erro");
 }
 
 function ehLetra(ch) {
@@ -186,22 +282,16 @@ function desabilitarTecladoSolo() {
 }
 
 function renderSolo() {
-  desenharForca(elFigura, letrasErradas.size);
+  const estadoSolo = !fimDeJogoSolo ? "jogando" : letrasErradas.size >= MAX_ERROS ? "perdeu" : "ganhou";
+  desenharForca(elFigura, letrasErradas.size, estadoSolo);
   // Mostra a letra com acento assim que a letra sem acento for descoberta;
   // no fim do jogo mostra a palavra inteira.
-  elPalavra.innerHTML = palavraAtual
-    .split("")
-    .map((ch, i) => {
-      const base = palavraBase[i];
-      if (!ehLetra(base)) return ch === " " ? '<span class="espaco"></span>' : `<span>${ch}</span>`;
-      if (letrasCertas.has(base)) return `<span>${ch}</span>`;
-      if (fimDeJogoSolo) return `<span class="revelada">${ch}</span>`;
-      return "<span>_</span>";
-    })
-    .join("");
-  document.getElementById("sequenciaForca").textContent =
-    `🔥 Sequência: ${sequencia}   🏆 Recorde: ${recorde}`;
-  btnNovo.textContent = fimDeJogoSolo ? "Próxima palavra" : "Pular palavra";
+  renderizarPalavra(elPalavra, palavraAtual, palavraBase, (l) => letrasCertas.has(l), fimDeJogoSolo);
+  document.getElementById("sequenciaForca").innerHTML =
+    `<span class="forca-stat">🔥 Sequência <b>${sequencia}</b></span>` +
+    `<span class="forca-stat">🏆 Recorde <b>${recorde}</b></span>`;
+  btnNovo.textContent = fimDeJogoSolo ? "Próxima palavra →" : "Pular palavra";
+  btnNovo.className = fimDeJogoSolo ? "btn btn-primary" : "btn btn-secondary";
 }
 
 btnNovo.addEventListener("click", () => {
@@ -419,12 +509,34 @@ function renderizarSala(sala) {
     rodada.status === "venceu" || rodada.status === "perdeu" ? "inline-block" : "none";
 }
 
+// Toca o som do que mudou desde a última vez que a rodada foi desenhada
+// (as mudanças chegam do Firebase para os dois jogadores).
+let ultimoSomOnline = null;
+let reacaoOnlinePendente = null;
+function tocarSomOnline(rodada, numCertas, numErradas, souEscolhedor) {
+  const atual = { palavra: rodada.palavra, numCertas, numErradas, status: rodada.status };
+  const antes = ultimoSomOnline;
+  ultimoSomOnline = atual;
+  if (!antes || antes.palavra !== atual.palavra) return; // rodada nova ou primeira vez
+  if (atual.status !== antes.status && (atual.status === "venceu" || atual.status === "perdeu")) {
+    const adivinhadorGanhou = atual.status === "venceu";
+    tocarSom(adivinhadorGanhou !== souEscolhedor ? "ganhou" : "perdeu");
+  } else if (atual.numCertas > antes.numCertas) {
+    tocarSom("acerto");
+    reacaoOnlinePendente = "acerto";
+  } else if (atual.numErradas > antes.numErradas) {
+    tocarSom("erro");
+    reacaoOnlinePendente = "erro";
+  }
+}
+
 function renderizarJogoOnline(sala, rodada, souEscolhedor) {
   const certas = rodada.letrasCertas || {};
   const erradas = rodada.letrasErradas || {};
   const numErradas =
     Object.keys(erradas).length + (rodada.dicaUsada ? 1 : 0) + (rodada.temposEsgotados || 0);
   const fimDeRodada = rodada.status === "venceu" || rodada.status === "perdeu";
+  tocarSomOnline(rodada, Object.keys(certas).length, numErradas, souEscolhedor);
 
   if (fimDeRodada) {
     pararTimerProximaLetra();
@@ -434,11 +546,22 @@ function renderizarJogoOnline(sala, rodada, souEscolhedor) {
     iniciarTimerProximaLetra();
   }
 
-  desenharForca(document.getElementById("figuraOnline"), numErradas);
-  document.getElementById("palavraOnline").textContent = rodada.palavra
-    .split("")
-    .map((l) => (certas[l] ? l : "_"))
-    .join(" ");
+  desenharForca(
+    document.getElementById("figuraOnline"),
+    numErradas,
+    rodada.status === "venceu" ? "ganhou" : rodada.status === "perdeu" ? "perdeu" : "jogando"
+  );
+  if (reacaoOnlinePendente) {
+    reagirForca(document.getElementById("figuraOnline"), reacaoOnlinePendente);
+    reacaoOnlinePendente = null;
+  }
+  renderizarPalavra(
+    document.getElementById("palavraOnline"),
+    rodada.palavra,
+    rodada.palavra,
+    (l) => !!certas[l],
+    fimDeRodada
+  );
 
   const elStatusOnline = document.getElementById("statusOnline");
   if (rodada.status === "venceu") {

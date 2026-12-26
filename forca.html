@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Forca - Jogos da Família</title>
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#6a3093" />
+<meta name="theme-color" content="#1247c4" />
 <link rel="icon" href="icones/icone-192.png" />
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="Jogos" />
-<link rel="stylesheet" href="css/style.css?v=3" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
+<link rel="stylesheet" href="css/style.css?v=16" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -19,16 +22,17 @@
 <body>
 <div class="page-wrap">
   <div class="top-bar">
-    <h2>🪢 Forca</h2>
+    <h2><span class="titulo-icone icone-forca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h9M6 22V2.5h11v3.5"/><circle cx="17" cy="9" r="3"/><path d="M17 12v5M17 14l-3 2M17 14l3 2M17 17l-2.5 3.5M17 17l2.5 3.5"/></svg></span>Forca</h2>
     <div class="actions">
-      <a class="btn btn-secondary" href="home.html">Menu</a>
+      <button class="btn btn-secondary btn-som" id="btnSom" type="button" title="Desligar som"></button>
+      <a class="btn btn-secondary" href="home.html">← Menu</a>
       <button class="btn btn-danger" id="btnSair">Sair</button>
     </div>
   </div>
 
-  <div class="game-card">
+  <div class="game-card forca-card">
     <div class="modo-jogo-select">
-      <button class="btn btn-secondary" id="btnModoSolo">Sozinho</button>
+      <button class="btn btn-primary" id="btnModoSolo">Sozinho</button>
       <button class="btn btn-secondary" id="btnModoOnline">Online (1 x 1)</button>
     </div>
 
@@ -114,7 +118,8 @@
 <script src="js/auth.js?v=2"></script>
 <script src="js/online.js?v=2"></script>
 <script src="js/forca-palavras.js?v=2"></script>
-<script src="js/forca.js?v=2"></script>
+<script src="js/forca-desenho.js?v=5"></script>
+<script src="js/forca.js?v=5"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>

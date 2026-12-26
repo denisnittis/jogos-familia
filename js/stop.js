@@ -1,4 +1,5 @@
 const JOGO = "stop";
+const V_IMG = "?v=1";
 
 // "id" é usado como chave no Firebase (não pode ter ".", "#", "$", "/", "[" ou
 // "]"), "label" é só o texto mostrado na tela — por isso são separados.
@@ -6,11 +7,11 @@ const CATEGORIAS = [
   { id: "nome", label: "Nome" },
   { id: "comida", label: "Comida" },
   { id: "cor", label: "Cor" },
-  { id: "cep", label: "CEP (Cidade/Estado/País)" },
+  { id: "cep", label: "CEP" },
   { id: "objeto", label: "Objeto" },
   { id: "time", label: "Time" },
   { id: "cantorAtor", label: "Cantor / Ator" },
-  { id: "sogra", label: "Minha Sogra é" },
+  { id: "sogra", label: "Minha sogra é" },
   { id: "animal", label: "Animal" },
 ];
 
@@ -113,21 +114,100 @@ const SUGESTOES = {
   },
 };
 
-const DURACAO_MS = 2 * 60 * 1000;
+const DURACAO_PADRAO_MIN = 2;
 const CONTESTACAO_MS = 60 * 1000;
+const STOP_AVISO_MS = 3000; // depois do STOP!, 3 segundos até travar para todos
 
 let salaAtual = null; // { id }
-let terminaEmRodadaAtual = null;
+let rodadaAtual = null; // id da rodada mostrada (muda a cada letra)
+let terminaEmAtual = null;
+let duracaoAtualMs = DURACAO_PADRAO_MIN * 60 * 1000;
 let jaEnviei = false;
+let contestacaoAgendada = false;
 let respostasLocais = {};
+let letraAtual = "";
 let timerIntervalId = null;
 let contestacaoTerminaEmAtual = null;
+let stopMostradoNaRodada = null;
+let ultimoSegundoTocado = null;
+let resultadoMostrado = null;
 
 const areaLobby = document.getElementById("areaLobby");
 const areaEspera = document.getElementById("areaEspera");
 const areaJogando = document.getElementById("areaJogando");
 const areaContestacao = document.getElementById("areaContestacao");
 const areaResultado = document.getElementById("areaResultado");
+
+function escaparHtml(texto) {
+  const d = document.createElement("div");
+  d.textContent = texto == null ? "" : String(texto);
+  return d.innerHTML;
+}
+
+/* ========================================================================
+   ARTE (Google Flow) E SONS
+   ======================================================================== */
+
+const POSES_PLACA = ["neutro", "pensando", "apressado", "gritando", "comemorando", "surpreso"];
+POSES_PLACA.forEach((p) => (new Image().src = imgPlaca(p)));
+CATEGORIAS.forEach((c) => (new Image().src = imgIcone(c.id)));
+
+function imgPlaca(pose) {
+  return "img/stop/placa-" + pose + ".webp" + V_IMG;
+}
+
+function imgIcone(id) {
+  return "img/stop/icone-" + id + ".webp" + V_IMG;
+}
+
+function poseJogo(pose) {
+  const img = document.getElementById("placaJogo");
+  if (!img || img.dataset.pose === pose) return;
+  img.dataset.pose = pose;
+  img.src = imgPlaca(pose);
+  img.classList.remove("pula");
+  void img.offsetWidth;
+  img.classList.add("pula");
+}
+
+// Avatar redondo com a inicial e uma cor fixa para cada nome.
+const CORES_AVATAR = ["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#38d9a9", "#4dabf7", "#748ffc", "#da77f2", "#f783ac"];
+function corDoNome(nome) {
+  let h = 0;
+  for (const ch of String(nome)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return CORES_AVATAR[h % CORES_AVATAR.length];
+}
+function htmlAvatar(nome, classe) {
+  const inicial = escaparHtml(String(nome || "?").trim().charAt(0).toUpperCase() || "?");
+  return `<span class="stop-avatar ${classe || ""}" style="--cor:${corDoNome(nome)}">${inicial}</span>`;
+}
+
+const som = criarSons("stop-som", "btnSom");
+const SONS = {
+  tique: (c, t) => som.nota(c, t, 0.04, "square", 1400, 0.06, null, 3000),
+  letra: (c, t) => {
+    som.nota(c, t, 0.12, "triangle", 784, 0.3);
+    som.nota(c, t + 0.1, 0.35, "triangle", 1175, 0.3);
+    som.nota(c, t + 0.1, 0.35, "sine", 2350, 0.05);
+  },
+  bip: (c, t) => som.nota(c, t, 0.09, "square", 880, 0.12, null, 2500),
+  bipFinal: (c, t) => som.nota(c, t, 0.35, "square", 660, 0.16, null, 2500),
+  // apito + buzina do STOP!
+  stop: (c, t) => {
+    som.nota(c, t, 0.5, "square", 2100, 0.12, 2400, 4000);
+    som.nota(c, t + 0.05, 0.45, "sawtooth", 220, 0.22, 180, 1500);
+    som.nota(c, t + 0.05, 0.45, "sawtooth", 277, 0.18, 230, 1500);
+  },
+  clique: (c, t) => som.nota(c, t, 0.06, "triangle", 520, 0.18, 700),
+  ok: (c, t) => som.nota(c, t, 0.12, "sine", 988, 0.12, 1318),
+};
+function tocar(nome) {
+  if (SONS[nome]) som.tocar(SONS[nome]);
+}
+
+/* ========================================================================
+   NAVEGAÇÃO ENTRE AS TELAS
+   ======================================================================== */
 
 function mostrarArea(nome) {
   areaLobby.style.display = nome === "lobby" ? "block" : "none";
@@ -161,7 +241,7 @@ function renderizarSalasAbertas(salas) {
   const eu = getUser();
   const abertas = Object.keys(salas).filter((id) => {
     const s = salas[id];
-    return s.status === "aguardando" && !(s.jogadores && s.jogadores[eu]);
+    return s && s.status === "aguardando" && !(s.jogadores && s.jogadores[eu]);
   });
 
   if (!abertas.length) {
@@ -172,19 +252,16 @@ function renderizarSalasAbertas(salas) {
   lista.innerHTML = "";
   abertas.forEach((id) => {
     const s = salas[id];
-    const n = Object.keys(s.jogadores || {}).length;
+    const nomes = Object.keys(s.jogadores || {});
     const div = document.createElement("div");
-    div.className = "convite-item";
-
-    const texto = document.createElement("span");
-    texto.textContent = `Sala de ${s.criadoPor} — ${n} jogador${n === 1 ? "" : "es"}`;
-
+    div.className = "stop-sala-item";
+    div.innerHTML =
+      `<span class="stop-sala-avatares">${nomes.slice(0, 4).map((n) => htmlAvatar(n, "mini")).join("")}</span>` +
+      `<span class="stop-sala-texto"><b>Sala de ${escaparHtml(s.criadoPor)}</b><small>${nomes.length} jogador${nomes.length === 1 ? "" : "es"}</small></span>`;
     const btn = document.createElement("button");
     btn.className = "btn btn-primary";
     btn.textContent = "Entrar";
     btn.addEventListener("click", () => entrarNaSala(id));
-
-    div.appendChild(texto);
     div.appendChild(btn);
     lista.appendChild(div);
   });
@@ -198,6 +275,7 @@ document.getElementById("btnCriarSala").addEventListener("click", () => {
     criadoEm: firebase.database.ServerValue.TIMESTAMP,
     jogadores: { [eu]: true },
     status: "aguardando",
+    duracaoMin: DURACAO_PADRAO_MIN,
     pontuacaoTotal: { [eu]: 0 },
   };
   novaRef.set(dadosIniciais).then(() => {
@@ -223,7 +301,7 @@ function entrarNaSala(salaId) {
 }
 
 /* ========================================================================
-   SALA (espera / jogando / resultado)
+   SALA (espera / jogando / contestação / resultado)
    ======================================================================== */
 
 function escutarSala(salaId) {
@@ -233,7 +311,7 @@ function escutarSala(salaId) {
     if (!sala) {
       salaAtual = null;
       limparSalaLocal(JOGO);
-      terminaEmRodadaAtual = null;
+      rodadaAtual = null;
       contestacaoTerminaEmAtual = null;
       pararTimer();
       mostrarLobby();
@@ -246,14 +324,23 @@ function escutarSala(salaId) {
 function renderizarSala(sala) {
   if (sala.status === "aguardando") {
     mostrarArea("espera");
+    const eu = getUser();
+    const souCriador = sala.criadoPor === eu;
     document.getElementById("esperaCriador").textContent = sala.criadoPor;
     const nomes = Object.keys(sala.jogadores || {});
     document.getElementById("esperaJogadores").innerHTML = nomes
-      .map((n) => `<span class="stop-jogador-badge">${n}</span>`)
+      .map(
+        (n) =>
+          `<span class="stop-jogador-badge">${htmlAvatar(n)}<span>${escaparHtml(n)}${n === eu ? " (você)" : ""}</span></span>`
+      )
       .join("");
     document.getElementById("avisoMinimoJogadores").style.display = "none";
-    document.getElementById("btnCancelarSalaEspera").style.display =
-      sala.criadoPor === getUser() ? "inline-block" : "none";
+    document.getElementById("btnCancelarSalaEspera").style.display = souCriador ? "inline-block" : "none";
+    const min = sala.duracaoMin || DURACAO_PADRAO_MIN;
+    document.querySelectorAll("#chipsTempo .stop-chip").forEach((b) => {
+      b.classList.toggle("selecionado", Number(b.dataset.min) === min);
+      b.disabled = !souCriador;
+    });
     return;
   }
 
@@ -265,6 +352,7 @@ function renderizarSala(sala) {
 
   if (sala.status === "contestando") {
     pararTimer();
+    esconderOverlayStop();
     mostrarArea("contestacao");
     iniciarOuAtualizarContestacao(sala);
     return;
@@ -272,10 +360,19 @@ function renderizarSala(sala) {
 
   if (sala.status === "resultado") {
     pararTimer();
+    esconderOverlayStop();
     mostrarArea("resultado");
     renderizarResultado(sala);
   }
 }
+
+document.querySelectorAll("#chipsTempo .stop-chip").forEach((b) => {
+  b.addEventListener("click", () => {
+    if (!salaAtual) return;
+    tocar("clique");
+    refSala(JOGO, salaAtual.id).update({ duracaoMin: Number(b.dataset.min) });
+  });
+});
 
 document.getElementById("btnIniciarRodada").addEventListener("click", () => {
   if (!salaAtual) return;
@@ -289,28 +386,53 @@ document.getElementById("btnIniciarRodada").addEventListener("click", () => {
         document.getElementById("avisoMinimoJogadores").style.display = "block";
         return;
       }
-      sortearNovaRodada();
+      sortearNovaRodada(sala);
     });
 });
 
-function sortearNovaRodada() {
-  const letra = LETRAS[Math.floor(Math.random() * LETRAS.length)];
+// Sorteia uma letra que ainda não saiu nesta sala (quando todas já saíram,
+// recomeça do zero).
+function sortearLetra(usadas, evitar) {
+  let disponiveis = LETRAS.split("").filter((l) => !usadas[l] && l !== evitar);
+  if (!disponiveis.length) disponiveis = LETRAS.split("").filter((l) => l !== evitar);
+  return disponiveis[Math.floor(Math.random() * disponiveis.length)];
+}
+
+function sortearNovaRodada(sala) {
+  const usadasAntes = sala.letrasUsadas || {};
+  const todasUsadas = LETRAS.split("").every((l) => usadasAntes[l]);
+  const usadas = todasUsadas ? {} : usadasAntes;
+  const letra = sortearLetra(usadas);
+  const duracao = (sala.duracaoMin || DURACAO_PADRAO_MIN) * 60 * 1000;
   refSala(JOGO, salaAtual.id).update({
     status: "jogando",
     letra,
-    terminaEm: Date.now() + DURACAO_MS,
+    letrasUsadas: Object.assign({}, usadas, { [letra]: true }),
+    rodadaId: Date.now(),
+    terminaEm: Date.now() + duracao,
+    duracaoMs: duracao,
+    paradoPor: null,
     respostas: {},
     votosTrocarLetra: null,
     trocaLetraClaim: false,
     contestacaoAberta: false,
     contestacoes: null,
     contestacaoTerminaEm: null,
+    prontosContestacao: null,
     resultadoCalculado: false,
     resultado: null,
   });
 }
 
-document.getElementById("btnNovaRodada").addEventListener("click", sortearNovaRodada);
+document.getElementById("btnNovaRodada").addEventListener("click", () => {
+  if (!salaAtual) return;
+  refSala(JOGO, salaAtual.id)
+    .once("value")
+    .then((snap) => {
+      const sala = snap.val();
+      if (sala) sortearNovaRodada(sala);
+    });
+});
 
 /* ========================================================================
    RODADA EM ANDAMENTO
@@ -321,17 +443,56 @@ document.getElementById("formCategorias").addEventListener("submit", (e) => e.pr
 function iniciarOuAtualizarJogo(sala) {
   atualizarVotosTrocarLetra(sala);
 
-  if (sala.terminaEm === terminaEmRodadaAtual) return; // mesma rodada, nada mais a resetar
+  // Salas antigas não têm rodadaId: aí a própria hora de término identifica a rodada.
+  const idRodada = sala.rodadaId || sala.terminaEm;
+  terminaEmAtual = sala.terminaEm;
+  duracaoAtualMs = sala.duracaoMs || DURACAO_PADRAO_MIN * 60 * 1000;
 
-  terminaEmRodadaAtual = sala.terminaEm;
-  jaEnviei = false;
-  respostasLocais = {};
-  montarFormularioCategorias(sala.letra);
+  if (idRodada !== rodadaAtual) {
+    rodadaAtual = idRodada;
+    jaEnviei = false;
+    contestacaoAgendada = false;
+    respostasLocais = {};
+    ultimoSegundoTocado = null;
+    stopMostradoNaRodada = null;
+    esconderOverlayStop();
+    montarFormularioCategorias(sala.letra);
+    animarLetra(sala.letra);
+    poseJogo("neutro");
+  }
 
-  pararTimer();
-  const rodadaLocal = sala.terminaEm;
-  tickTimer(rodadaLocal);
-  timerIntervalId = setInterval(() => tickTimer(rodadaLocal), 250);
+  if (sala.paradoPor && stopMostradoNaRodada !== idRodada) {
+    stopMostradoNaRodada = idRodada;
+    receberStop(sala.paradoPor);
+  }
+
+  if (!timerIntervalId) {
+    tickTimer();
+    timerIntervalId = setInterval(tickTimer, 250);
+  }
+}
+
+// A letra gira como numa roleta e para na sorteada.
+let timerRoleta = null;
+function animarLetra(letra) {
+  const el = document.getElementById("stopLetra");
+  clearInterval(timerRoleta);
+  let passos = 0;
+  el.classList.add("girando");
+  el.classList.remove("parou");
+  timerRoleta = setInterval(() => {
+    passos++;
+    el.textContent = LETRAS[Math.floor(Math.random() * LETRAS.length)];
+    tocar("tique");
+    if (passos >= 14) {
+      clearInterval(timerRoleta);
+      el.textContent = letra;
+      el.classList.remove("girando");
+      void el.offsetWidth;
+      el.classList.add("parou");
+      tocar("letra");
+    }
+  }, 70);
 }
 
 /* ---- votação pra trocar a letra sorteada ---- */
@@ -343,18 +504,21 @@ function atualizarVotosTrocarLetra(sala) {
   const euVotei = votos.includes(eu);
 
   const btn = document.getElementById("btnTrocarLetra");
-  btn.textContent = euVotei ? "🔄 Voto registrado" : "🔄 Trocar letra";
-  btn.classList.toggle("btn-primary", euVotei);
-  btn.classList.toggle("btn-secondary", !euVotei);
+  btn.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg>' +
+    (euVotei ? "Votei para trocar" : "Trocar letra");
+  btn.classList.toggle("votado", euVotei);
+  btn.disabled = !!sala.paradoPor;
 
   const texto = document.getElementById("votosTrocarLetraTexto");
-  texto.textContent = votos.length > 0 ? `${votos.length}/${jogadores.length} votos` : "";
+  texto.textContent = votos.length > 0 ? `${votos.length} de ${jogadores.length} votos` : "";
 }
 
 document.getElementById("btnTrocarLetra").addEventListener("click", alternarVotoTrocarLetra);
 
 function alternarVotoTrocarLetra() {
   if (!salaAtual) return;
+  tocar("clique");
   const eu = getUser();
   const votoRef = refSala(JOGO, salaAtual.id).child(`votosTrocarLetra/${eu}`);
 
@@ -370,19 +534,18 @@ function verificarMaioriaTrocarLetra() {
     .once("value")
     .then((snap) => {
       const sala = snap.val();
-      if (!sala || sala.status !== "jogando") return;
+      if (!sala || sala.status !== "jogando" || sala.paradoPor) return;
       const totalJogadores = Object.keys(sala.jogadores || {}).length;
       const votos = Object.keys(sala.votosTrocarLetra || {}).length;
       if (votos * 2 > totalJogadores) {
-        tentarTrocarLetra(sala.letra);
+        tentarTrocarLetra(sala);
       }
     });
 }
 
-// Mesmo padrão de reivindicação por transaction: só um cliente executa a
-// troca, mesmo que o voto decisivo seja detectado em mais de um cliente ao
-// mesmo tempo.
-function tentarTrocarLetra(letraAtual) {
+// Reivindicação por transaction: só um cliente executa a troca, mesmo que o
+// voto decisivo seja detectado em mais de um cliente ao mesmo tempo.
+function tentarTrocarLetra(sala) {
   const claimRef = refSala(JOGO, salaAtual.id).child("trocaLetraClaim");
 
   claimRef.transaction(
@@ -392,10 +555,16 @@ function tentarTrocarLetra(letraAtual) {
     },
     (erro, sucesso, snapshot) => {
       if (!sucesso || !snapshot.val()) return;
-      const novaLetra = sortearLetraDiferente(letraAtual);
+      const usadas = Object.assign({}, sala.letrasUsadas || {});
+      delete usadas[sala.letra]; // a letra trocada não chegou a ser jogada
+      const novaLetra = sortearLetra(usadas, sala.letra);
+      usadas[novaLetra] = true;
+      const duracao = sala.duracaoMs || (sala.duracaoMin || DURACAO_PADRAO_MIN) * 60 * 1000;
       refSala(JOGO, salaAtual.id).update({
         letra: novaLetra,
-        terminaEm: Date.now() + DURACAO_MS,
+        letrasUsadas: usadas,
+        rodadaId: Date.now(),
+        terminaEm: Date.now() + duracao,
         respostas: {},
         votosTrocarLetra: null,
         trocaLetraClaim: false,
@@ -404,54 +573,91 @@ function tentarTrocarLetra(letraAtual) {
   );
 }
 
-function sortearLetraDiferente(letraAtual) {
-  const disponiveis = LETRAS.split("").filter((l) => l !== letraAtual);
-  return disponiveis[Math.floor(Math.random() * disponiveis.length)];
+function respostaValida(texto) {
+  return normalizar(texto).charAt(0) === letraAtual;
 }
 
 function montarFormularioCategorias(letra) {
-  document.getElementById("stopLetra").textContent = letra;
+  letraAtual = letra;
   document.getElementById("statusJogando").textContent = "";
   document.getElementById("statusJogando").className = "status-msg";
 
   const form = document.getElementById("formCategorias");
   form.innerHTML = "";
-  CATEGORIAS.forEach((categoria) => {
-    const div = document.createElement("div");
+  CATEGORIAS.forEach((categoria, i) => {
+    const div = document.createElement("label");
     div.className = "stop-categoria";
-
-    const label = document.createElement("label");
-    label.textContent = categoria.label;
+    div.style.setProperty("--i", i);
+    div.innerHTML =
+      `<img class="stop-icone" src="${imgIcone(categoria.id)}" alt="" />` +
+      `<span class="stop-categoria-corpo"><span class="stop-categoria-nome">${escaparHtml(categoria.label)}</span></span>` +
+      '<span class="stop-categoria-ok" aria-hidden="true"></span>';
 
     const input = document.createElement("input");
     input.type = "text";
     input.autocomplete = "off";
+    input.spellcheck = false;
+    input.setAttribute("autocapitalize", "words");
+    input.placeholder = `${letra}...`;
     input.addEventListener("input", () => {
       respostasLocais[categoria.id] = input.value;
+      const v = input.value.trim();
+      div.classList.toggle("preenchida", !!v && respostaValida(v));
+      div.classList.toggle("letra-errada", !!v && !respostaValida(v));
+      atualizarProgresso();
     });
-
-    div.appendChild(label);
-    div.appendChild(input);
+    input.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const inputs = [...form.querySelectorAll("input")];
+      const prox = inputs[inputs.indexOf(input) + 1];
+      if (prox) prox.focus();
+      else input.blur();
+    });
+    div.querySelector(".stop-categoria-corpo").appendChild(input);
     form.appendChild(div);
   });
+  atualizarProgresso();
 }
 
-function tickTimer(rodadaLocal) {
-  if (rodadaLocal !== terminaEmRodadaAtual) return; // rodada antiga, ignora
+function atualizarProgresso() {
+  const total = CATEGORIAS.length;
+  const feitas = CATEGORIAS.filter((c) => (respostasLocais[c.id] || "").trim()).length;
+  document.getElementById("stopProgresso").innerHTML =
+    `<span class="stop-progresso-barra"><i style="width:${(feitas / total) * 100}%"></i></span> ${feitas} de ${total}`;
+  const btn = document.getElementById("btnStop");
+  const pode = feitas === total && !jaEnviei;
+  btn.disabled = !pode;
+  btn.classList.toggle("pronto", pode);
+  document.getElementById("dicaStop").textContent = jaEnviei
+    ? "Respostas enviadas!"
+    : pode
+      ? "Aperte para acabar a rodada de todos!"
+      : `Preencha tudo para dar STOP (faltam ${total - feitas})`;
+}
 
-  const restante = terminaEmRodadaAtual - Date.now();
+function tickTimer() {
+  if (!terminaEmAtual) return;
+  const restante = terminaEmAtual - Date.now();
   const elTimer = document.getElementById("stopTimer");
+  const relogio = document.getElementById("stopRelogio");
+  const anel = document.getElementById("relogioProgresso");
+  const fracao = Math.max(0, Math.min(1, restante / duracaoAtualMs));
+  anel.style.strokeDashoffset = String(276.5 * (1 - fracao));
 
   if (restante <= 0) {
     elTimer.textContent = "0:00";
-    elTimer.classList.add("urgente");
+    relogio.classList.add("urgente");
     pararTimer();
     if (!jaEnviei) {
-      jaEnviei = true;
-      desabilitarFormulario();
-      enviarRespostas();
+      tocar("bipFinal");
+      travarEEnviar();
       document.getElementById("statusJogando").textContent = "Tempo esgotado! Abrindo a revisão das respostas...";
-      setTimeout(tentarAbrirContestacao, 4000 + Math.random() * 1500);
+      poseJogo("surpreso");
+    }
+    if (!contestacaoAgendada) {
+      contestacaoAgendada = true;
+      setTimeout(tentarAbrirContestacao, 1500 + Math.random() * 1200);
     }
     return;
   }
@@ -460,7 +666,17 @@ function tickTimer(rodadaLocal) {
   const min = Math.floor(segundosTotais / 60);
   const seg = segundosTotais % 60;
   elTimer.textContent = `${min}:${String(seg).padStart(2, "0")}`;
-  elTimer.classList.toggle("urgente", segundosTotais <= 10);
+  const urgente = segundosTotais <= 10;
+  relogio.classList.toggle("urgente", urgente);
+  relogio.classList.toggle("atencao", !urgente && segundosTotais <= 30);
+  if (!jaEnviei && stopMostradoNaRodada !== rodadaAtual) {
+    if (urgente) poseJogo("apressado");
+    else if (segundosTotais <= 30) poseJogo("pensando");
+  }
+  if (urgente && !jaEnviei && segundosTotais !== ultimoSegundoTocado) {
+    ultimoSegundoTocado = segundosTotais;
+    tocar("bip");
+  }
 }
 
 function pararTimer() {
@@ -470,22 +686,67 @@ function pararTimer() {
   }
 }
 
-function desabilitarFormulario() {
+function travarEEnviar() {
+  if (jaEnviei) return;
+  jaEnviei = true;
   document.querySelectorAll("#formCategorias input").forEach((input) => (input.disabled = true));
+  atualizarProgresso();
+  enviarRespostas();
 }
 
 function enviarRespostas() {
   if (!salaAtual) return;
-  refSala(JOGO, salaAtual.id).child(`respostas/${getUser()}`).set(respostasLocais);
+  return refSala(JOGO, salaAtual.id).child(`respostas/${getUser()}`).set(respostasLocais);
+}
+
+/* ---- o botão STOP! ---- */
+
+document.getElementById("btnStop").addEventListener("click", darStop);
+
+function darStop() {
+  if (!salaAtual || jaEnviei) return;
+  const eu = getUser();
+  const rodadaDoClique = rodadaAtual;
+  travarEEnviar();
+  // Só o primeiro STOP! vale: os outros cliques no mesmo instante perdem a corrida.
+  refSala(JOGO, salaAtual.id)
+    .child("paradoPor")
+    .transaction(
+      (atual) => {
+        if (atual) return;
+        return eu;
+      },
+      (erro, sucesso) => {
+        if (!sucesso || rodadaDoClique !== rodadaAtual) return;
+        refSala(JOGO, salaAtual.id).update({ terminaEm: Date.now() + STOP_AVISO_MS });
+      }
+    );
+}
+
+function receberStop(quem) {
+  const eu = getUser();
+  travarEEnviar();
+  tocar("stop");
+  poseJogo("gritando");
+  const overlay = document.getElementById("overlayStop");
+  document.getElementById("overlayQuem").textContent = quem === eu ? "Você deu STOP!" : `${quem} deu STOP!`;
+  overlay.style.display = "";
+  overlay.classList.remove("ativo");
+  void overlay.offsetWidth;
+  overlay.classList.add("ativo");
+  document.getElementById("statusJogando").textContent = "Rodada encerrada! Já vamos revisar as respostas...";
+}
+
+function esconderOverlayStop() {
+  document.getElementById("overlayStop").style.display = "none";
 }
 
 /* ========================================================================
    CONTESTAÇÃO: revisão das respostas antes de fechar a pontuação
    ======================================================================== */
 
-// Mesmo padrão da reivindicação por transaction usada no cálculo do
-// resultado: só um cliente abre a fase de contestação, mesmo que vários
-// cheguem no fim do cronômetro quase ao mesmo tempo.
+// Só um cliente abre a fase de contestação, mesmo que vários cheguem no fim
+// do cronômetro quase ao mesmo tempo.
 function tentarAbrirContestacao() {
   if (!salaAtual) return;
   const claimRef = refSala(JOGO, salaAtual.id).child("contestacaoAberta");
@@ -507,27 +768,19 @@ function tentarAbrirContestacao() {
 }
 
 function iniciarOuAtualizarContestacao(sala) {
-  if (sala.contestacaoTerminaEm === contestacaoTerminaEmAtual) {
-    // mesma fase: só atualiza a tabela (alguém pode ter contestado algo)
-    renderizarTabelaContestacao(sala);
-    atualizarProntosContestacao(sala);
-    return;
-  }
-
-  contestacaoTerminaEmAtual = sala.contestacaoTerminaEm;
   renderizarTabelaContestacao(sala);
   atualizarProntosContestacao(sala);
+  if (sala.contestacaoTerminaEm === contestacaoTerminaEmAtual) return;
 
+  contestacaoTerminaEmAtual = sala.contestacaoTerminaEm;
   pararTimer();
   const faseLocal = sala.contestacaoTerminaEm;
   tickTimerContestacao(faseLocal);
   timerIntervalId = setInterval(() => tickTimerContestacao(faseLocal), 250);
 }
 
-// Cada jogador pode avisar que já terminou de revisar/contestar. Quando
-// todos avisarem, fecha a contestação na hora em vez de esperar o minuto
-// inteiro — o cronômetro continua valendo como limite máximo de qualquer
-// forma (se ninguém clicar, fecha sozinho ao terminar o tempo).
+// Cada jogador avisa que terminou de revisar. Quando todos avisarem, fecha na
+// hora; o cronômetro continua valendo como limite máximo.
 function atualizarProntosContestacao(sala) {
   const eu = getUser();
   const jogadores = Object.keys(sala.jogadores || {});
@@ -536,16 +789,16 @@ function atualizarProntosContestacao(sala) {
 
   const btn = document.getElementById("btnProntoContestacao");
   btn.disabled = euEstouPronto;
-  btn.textContent = euEstouPronto ? "✅ Aguardando os outros..." : "✅ Terminei de contestar";
+  btn.textContent = euEstouPronto ? "Esperando os outros..." : "Terminei de revisar";
 
-  const texto = document.getElementById("prontosContestacaoTexto");
-  texto.textContent = `${prontos.length}/${jogadores.length} prontos`;
+  document.getElementById("prontosContestacaoTexto").textContent = `${prontos.length} de ${jogadores.length} prontos`;
 }
 
 document.getElementById("btnProntoContestacao").addEventListener("click", marcarProntoContestacao);
 
 function marcarProntoContestacao() {
   if (!salaAtual) return;
+  tocar("ok");
   const eu = getUser();
   refSala(JOGO, salaAtual.id)
     .child(`prontosContestacao/${eu}`)
@@ -568,55 +821,57 @@ function verificarTodosProntosContestacao() {
     });
 }
 
+function htmlCabecalhoCategoria(categoria, extra) {
+  return (
+    `<div class="stop-revisao-topo"><img class="stop-icone" src="${imgIcone(categoria.id)}" alt="" />` +
+    `<span class="stop-revisao-nome">${escaparHtml(categoria.label)}</span>${extra || ""}</div>`
+  );
+}
+
 function renderizarTabelaContestacao(sala) {
   const eu = getUser();
   const jogadores = Object.keys(sala.jogadores || {});
   const respostas = sala.respostas || {};
   const contestacoes = sala.contestacoes || {};
-  const tabela = document.getElementById("tabelaContestacao");
+  const letra = sala.letra;
+  const el = document.getElementById("tabelaContestacao");
 
-  let html =
-    "<thead><tr><th>Categoria</th>" +
-    jogadores.map((n) => `<th>${n}</th>`).join("") +
-    "<th>Sugestões</th></tr></thead><tbody>";
-
+  let html = "";
   CATEGORIAS.forEach((categoria) => {
-    html += `<tr><td>${categoria.label}</td>`;
+    const sugestao = (SUGESTOES[categoria.id] && SUGESTOES[categoria.id][letra]) || "—";
+    html += `<div class="stop-revisao-cartao">`;
+    html += htmlCabecalhoCategoria(
+      categoria,
+      `<span class="stop-sugestoes" title="Exemplos que valem">💡 ${escaparHtml(sugestao)}</span>`
+    );
     jogadores.forEach((nome) => {
-      const resposta = (respostas[nome] && respostas[nome][categoria.id]) || "";
-      const textoResposta = resposta.trim() || "(vazio)";
+      const resposta = ((respostas[nome] && respostas[nome][categoria.id]) || "").trim();
       const votos = (contestacoes[categoria.id] && contestacoes[categoria.id][nome]) || {};
       const numVotos = Object.keys(votos).length;
+      const letraErrada = resposta && normalizar(resposta).charAt(0) !== letra;
+      const classes = ["stop-revisao-linha"];
+      if (!resposta) classes.push("vazia");
+      if (letraErrada) classes.push("letra-errada");
+      if (numVotos) classes.push("contestada");
 
-      html += '<td><div class="stop-resposta-celula">';
-      html += `<span>${textoResposta}</span>`;
-
+      html += `<div class="${classes.join(" ")}">${htmlAvatar(nome, "mini")}`;
+      html += `<span class="stop-revisao-resposta">${resposta ? escaparHtml(resposta) : "(em branco)"}</span>`;
+      if (numVotos) html += `<span class="stop-contagem-contestacao">${numVotos}✋</span>`;
       if (nome === eu) {
-        html += '<span class="stop-sua-resposta">(sua resposta)</span>';
-        if (numVotos > 0) {
-          html += `<span class="stop-contagem-contestacao">⚠️ ${numVotos} ${numVotos === 1 ? "contestação" : "contestações"} contra você</span>`;
-        }
-      } else {
+        html += '<span class="stop-sua-resposta">você</span>';
+      } else if (resposta) {
         const euContestei = !!votos[eu];
-        html += `<button type="button" class="btn-contestar ${euContestei ? "contestada-por-mim" : ""}" data-categoria="${categoria.id}" data-autor="${nome}">${euContestei ? "Contestada ✓" : "Contestar"}</button>`;
-        if (numVotos > 0) {
-          html += `<span class="stop-contagem-contestacao">${numVotos} ${numVotos === 1 ? "contestação" : "contestações"}</span>`;
-        }
+        html += `<button type="button" class="btn-contestar ${euContestei ? "contestada-por-mim" : ""}" data-categoria="${categoria.id}" data-autor="${escaparHtml(nome)}">${euContestei ? "Contestada" : "Contestar"}</button>`;
       }
-
-      html += "</div></td>";
+      html += "</div>";
     });
-
-    const sugestao = (SUGESTOES[categoria.id] && SUGESTOES[categoria.id][sala.letra]) || "—";
-    html += `<td class="stop-sugestoes">${sugestao}</td>`;
-    html += "</tr>";
+    html += "</div>";
   });
+  el.innerHTML = html;
 
-  html += "</tbody>";
-  tabela.innerHTML = html;
-
-  tabela.querySelectorAll(".btn-contestar").forEach((btn) => {
+  el.querySelectorAll(".btn-contestar").forEach((btn) => {
     btn.addEventListener("click", () => {
+      tocar("clique");
       alternarContestacao(btn.dataset.categoria, btn.dataset.autor);
     });
   });
@@ -642,10 +897,11 @@ function tickTimerContestacao(faseLocal) {
 
   const restante = contestacaoTerminaEmAtual - Date.now();
   const elTimer = document.getElementById("contestacaoTimer");
+  const anel = document.getElementById("contestacaoProgresso");
+  anel.style.strokeDashoffset = String(276.5 * (1 - Math.max(0, Math.min(1, restante / CONTESTACAO_MS))));
 
   if (restante <= 0) {
     elTimer.textContent = "0:00";
-    elTimer.classList.add("urgente");
     pararTimer();
     setTimeout(tentarCalcularResultado, 2000 + Math.random() * 1500);
     return;
@@ -655,16 +911,15 @@ function tickTimerContestacao(faseLocal) {
   const min = Math.floor(segundosTotais / 60);
   const seg = segundosTotais % 60;
   elTimer.textContent = `${min}:${String(seg).padStart(2, "0")}`;
-  elTimer.classList.toggle("urgente", segundosTotais <= 10);
+  elTimer.parentElement.classList.toggle("urgente", segundosTotais <= 10);
 }
 
 /* ========================================================================
    CÁLCULO DO RESULTADO
    ======================================================================== */
 
-// Só o cliente que conseguir "reivindicar" o cálculo (via transaction) é
-// quem soma a pontuação — evita que dois jogadores computem ao mesmo tempo
-// e contem os pontos em dobro.
+// Só o cliente que conseguir "reivindicar" o cálculo (via transaction) soma
+// a pontuação, para ninguém contar os pontos em dobro.
 function tentarCalcularResultado() {
   if (!salaAtual) return;
   const claimRef = refSala(JOGO, salaAtual.id).child("resultadoCalculado");
@@ -689,7 +944,7 @@ function tentarCalcularResultado() {
 function normalizar(texto) {
   return (texto || "")
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .toUpperCase();
 }
@@ -739,7 +994,7 @@ function calcularEGravarResultado(sala) {
     jogadores.forEach((nome) => {
       const pontos = pontosDoJogador[nome] || 0;
       porCategoria[categoria.id][nome] = {
-        resposta: valoresPorJogador[nome],
+        resposta: ((respostas[nome] && respostas[nome][categoria.id]) || "").trim(),
         pontos,
         contestada: contestadaPorJogador[nome],
       };
@@ -750,7 +1005,7 @@ function calcularEGravarResultado(sala) {
   refSala(JOGO, salaAtual.id)
     .update({
       status: "resultado",
-      resultado: { letra, porCategoria, pontuacaoRodada },
+      resultado: { letra, porCategoria, pontuacaoRodada, paradoPor: sala.paradoPor || "" },
     })
     .then(() => {
       jogadores.forEach((nome) => {
@@ -764,43 +1019,58 @@ function calcularEGravarResultado(sala) {
 function renderizarResultado(sala) {
   const resultado = sala.resultado;
   if (!resultado) return;
+  const eu = getUser();
 
   document.getElementById("resultadoLetra").textContent = resultado.letra;
 
   const jogadores = Object.keys(sala.jogadores || {});
-  const tabela = document.getElementById("tabelaResultado");
+  const pontuacaoTotal = sala.pontuacaoTotal || {};
+  const rodada = resultado.pontuacaoRodada || {};
 
-  let html = "<thead><tr><th>Categoria</th>" + jogadores.map((n) => `<th>${n}</th>`).join("") + "</tr></thead><tbody>";
+  // pódio: ordenado pelo total acumulado na sala
+  const ordem = jogadores.slice().sort((a, b) => (pontuacaoTotal[b] || 0) - (pontuacaoTotal[a] || 0));
+  const medalhas = ["ouro", "prata", "bronze"];
+  document.getElementById("placarTotal").innerHTML = ordem
+    .map((n, i) => {
+      const pos = i < 3 && (pontuacaoTotal[n] || 0) > 0 ? medalhas[i] : "";
+      return (
+        `<div class="stop-podio-item ${pos}${n === eu ? " eu" : ""}" style="--i:${i}">` +
+        `<span class="stop-podio-pos">${i + 1}º</span>${htmlAvatar(n)}` +
+        `<span class="stop-podio-nome">${escaparHtml(n)}${n === eu ? " (você)" : ""}</span>` +
+        `<span class="stop-podio-rodada">+${rodada[n] || 0}</span>` +
+        `<span class="stop-podio-total">${pontuacaoTotal[n] || 0}<small> pts</small></span></div>`
+      );
+    })
+    .join("");
 
+  let html = "";
   CATEGORIAS.forEach((categoria) => {
-    html += `<tr><td>${categoria.label}</td>`;
+    html += `<div class="stop-revisao-cartao">${htmlCabecalhoCategoria(categoria)}`;
     jogadores.forEach((nome) => {
       const info = (resultado.porCategoria[categoria.id] && resultado.porCategoria[categoria.id][nome]) || {
         resposta: "",
         pontos: 0,
       };
-      const classe = info.pontos === 10 ? "stop-resposta-10" : info.pontos === 5 ? "stop-resposta-5" : "stop-resposta-0";
-      const texto = info.resposta || "(vazio)";
-      const tagContestada = info.contestada ? '<span class="stop-tag-contestada"> (contestada)</span>' : "";
-      html += `<td class="${classe}">${texto}${tagContestada}<span class="stop-pontos">+${info.pontos}</span></td>`;
+      const classe = info.pontos === 10 ? "p10" : info.pontos === 5 ? "p5" : "p0";
+      html +=
+        `<div class="stop-revisao-linha ${classe}">${htmlAvatar(nome, "mini")}` +
+        `<span class="stop-revisao-resposta">${info.resposta ? escaparHtml(info.resposta) : "(em branco)"}` +
+        `${info.contestada ? '<small class="stop-tag-contestada">contestada</small>' : ""}</span>` +
+        `<span class="stop-pontos">+${info.pontos}</span></div>`;
     });
-    html += "</tr>";
+    html += "</div>";
   });
-
-  html +=
-    '<tr class="stop-total"><td>Total da rodada</td>' +
-    jogadores.map((n) => `<td>${(resultado.pontuacaoRodada && resultado.pontuacaoRodada[n]) || 0}</td>`).join("") +
-    "</tr></tbody>";
-
-  tabela.innerHTML = html;
-
-  const pontuacaoTotal = sala.pontuacaoTotal || {};
-  document.getElementById("placarTotal").innerHTML = jogadores
-    .map((n) => `<span>${n}: ${pontuacaoTotal[n] || 0}</span>`)
-    .join("");
+  document.getElementById("tabelaResultado").innerHTML = html;
 
   document.getElementById("btnCancelarSalaResultado").style.display =
-    sala.criadoPor === getUser() ? "inline-block" : "none";
+    sala.criadoPor === eu ? "inline-block" : "none";
+
+  // fanfarra uma vez por rodada
+  const chave = (sala.rodadaId || "") + resultado.letra;
+  if (resultadoMostrado !== chave) {
+    resultadoMostrado = chave;
+    som.tocar(ordem[0] === eu ? som.comuns.vitoria : som.comuns.empate);
+  }
 }
 
 /* ========================================================================
@@ -829,7 +1099,7 @@ function sairDaSalaStop() {
   }
   salaAtual = null;
   limparSalaLocal(JOGO);
-  terminaEmRodadaAtual = null;
+  rodadaAtual = null;
   contestacaoTerminaEmAtual = null;
   mostrarLobby();
 }
@@ -845,9 +1115,8 @@ document.getElementById("btnSairSalaResultado").addEventListener("click", confir
 document.getElementById("btnSairSalaJogando").addEventListener("click", confirmarESairDaSala);
 document.getElementById("btnSairSalaContestacao").addEventListener("click", confirmarESairDaSala);
 
-// Diferente de sairDaSalaStop (que só tira o jogador da lista e apaga a
-// sala se ele for o último): isso apaga a sala inteira na hora, pra todo
-// mundo — só quem criou a sala vê esse botão.
+// Diferente de sairDaSalaStop: apaga a sala inteira na hora, para todo mundo.
+// Só quem criou a sala vê esse botão.
 function cancelarSalaStop() {
   if (!salaAtual) return;
   const salaId = salaAtual.id;
@@ -857,7 +1126,7 @@ function cancelarSalaStop() {
 
   salaAtual = null;
   limparSalaLocal(JOGO);
-  terminaEmRodadaAtual = null;
+  rodadaAtual = null;
   contestacaoTerminaEmAtual = null;
   mostrarLobby();
 }

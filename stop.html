@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Stop - Jogos da Família</title>
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#6a3093" />
+<meta name="theme-color" content="#1247c4" />
 <link rel="icon" href="icones/icone-192.png" />
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="Jogos" />
-<link rel="stylesheet" href="css/style.css?v=3" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
+<link rel="stylesheet" href="css/style.css?v=16" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -19,96 +22,150 @@
 <body>
 <div class="page-wrap">
   <div class="top-bar">
-    <h2>🛑 Stop</h2>
+    <h2><span class="titulo-icone icone-stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5"/></svg></span>Stop</h2>
     <div class="actions">
-      <a class="btn btn-secondary" href="home.html">Menu</a>
+      <button class="btn btn-secondary btn-som" id="btnSom" type="button" title="Desligar som"></button>
+      <a class="btn btn-secondary" href="home.html">← Menu</a>
       <button class="btn btn-danger" id="btnSair">Sair</button>
     </div>
   </div>
 
-  <div class="game-card">
+  <div class="game-card stop-card">
     <!-- Lobby: criar sala ou entrar numa sala aberta -->
     <div id="areaLobby">
-      <p>O Stop é jogado em grupo (2 ou mais). Crie uma sala e chame a família, ou entre numa sala já aberta.</p>
-      <button class="btn btn-primary" id="btnCriarSala">Criar sala</button>
+      <div class="stop-boas-vindas">
+        <img class="placa placa-grande" src="img/stop/placa-neutro.webp?v=1" alt="" />
+        <div>
+          <p class="stop-balao">Bora de Stop? Crie uma sala e chame a família, ou entre numa sala aberta!</p>
+          <button class="btn btn-primary btn-grande" id="btnCriarSala">Criar sala</button>
+        </div>
+      </div>
 
-      <div class="online-painel" style="margin-top: 20px">
+      <div class="stop-painel">
         <h4>Salas abertas</h4>
         <div class="stop-lista-salas" id="listaSalas">
           <p class="stop-sala-vazia">Nenhuma sala aberta no momento.</p>
         </div>
       </div>
+
+      <details class="stop-regras">
+        <summary>Como se joga</summary>
+        <p>Sorteamos uma letra. Cada um escreve uma palavra com essa letra em cada categoria. Quem preencher tudo pode apertar <b>STOP!</b> e a rodada acaba para todos. Depois, a turma revisa as respostas: resposta só sua vale 10, repetida vale 5, e a que a maioria contestar não vale nada.</p>
+      </details>
     </div>
 
     <!-- Sala de espera -->
     <div id="areaEspera" style="display: none">
-      <p class="sala-status">Sala de <span id="esperaCriador"></span> — aguardando jogadores...</p>
+      <div class="stop-boas-vindas">
+        <img class="placa placa-grande" src="img/stop/placa-pensando.webp?v=1" alt="" />
+        <div>
+          <p class="stop-balao">Sala de <b id="esperaCriador"></b>. Esperando a turma chegar...</p>
+        </div>
+      </div>
       <div class="stop-jogadores-espera" id="esperaJogadores"></div>
-      <button class="btn btn-primary" id="btnIniciarRodada">Iniciar rodada</button>
-      <button class="btn btn-secondary" id="btnSairSalaEspera">Sair da sala</button>
-      <button class="btn btn-danger" id="btnCancelarSalaEspera" style="display: none">Cancelar sala</button>
-      <p id="avisoMinimoJogadores" style="display: none; color: #d32f2f; font-weight: 600; margin-top: 10px">
-        Precisa de pelo menos 2 jogadores pra começar.
-      </p>
+
+      <div class="stop-config" id="configTempo">
+        <span class="stop-config-rotulo">Tempo da rodada</span>
+        <div class="stop-chips" id="chipsTempo">
+          <button type="button" class="stop-chip" data-min="1">1 min</button>
+          <button type="button" class="stop-chip" data-min="2">2 min</button>
+          <button type="button" class="stop-chip" data-min="3">3 min</button>
+        </div>
+      </div>
+
+      <div class="stop-botoes">
+        <button class="btn btn-primary btn-grande" id="btnIniciarRodada">Sortear a letra!</button>
+      </div>
+      <p class="stop-aviso" id="avisoMinimoJogadores" style="display: none">Precisa de pelo menos 2 jogadores para começar.</p>
+      <div class="stop-botoes stop-botoes-pequenos">
+        <button class="btn btn-secondary" id="btnSairSalaEspera">Sair da sala</button>
+        <button class="btn btn-danger" id="btnCancelarSalaEspera" style="display: none">Cancelar sala</button>
+      </div>
     </div>
 
     <!-- Rodada em andamento -->
     <div id="areaJogando" style="display: none">
-      <div class="stop-topo">
-        <div class="stop-letra" id="stopLetra"></div>
-        <div class="stop-timer" id="stopTimer">2:00</div>
+      <div class="stop-painel-topo">
+        <div class="stop-letra-wrap">
+          <span class="stop-letra-rotulo">Letra</span>
+          <div class="stop-letra" id="stopLetra"></div>
+        </div>
+        <img class="placa placa-media" id="placaJogo" src="img/stop/placa-neutro.webp?v=1" alt="" />
+        <div class="stop-relogio" id="stopRelogio">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="fundo" cx="50" cy="50" r="44"/><circle class="progresso" id="relogioProgresso" cx="50" cy="50" r="44"/></svg>
+          <span class="stop-timer" id="stopTimer">2:00</span>
+        </div>
       </div>
 
-      <div style="text-align: center; margin-bottom: 18px">
-        <button type="button" class="btn btn-secondary" id="btnTrocarLetra">🔄 Trocar letra</button>
+      <div class="stop-linha-info">
+        <span class="stop-progresso" id="stopProgresso"></span>
+        <button type="button" class="stop-trocar" id="btnTrocarLetra"></button>
         <span class="stop-contagem-votos" id="votosTrocarLetraTexto"></span>
       </div>
 
-      <form id="formCategorias" class="stop-categorias"></form>
+      <form id="formCategorias" class="stop-categorias" autocomplete="off"></form>
+
+      <button type="button" class="stop-botao-stop" id="btnStop" disabled>
+        <span class="stop-botao-sombra"><span class="stop-botao-octogono"><span>STOP!</span></span></span>
+        <span class="stop-botao-dica" id="dicaStop">Preencha tudo para dar STOP</span>
+      </button>
 
       <p class="status-msg" id="statusJogando"></p>
 
-      <div style="text-align: center; margin-top: 14px">
+      <div class="stop-botoes stop-botoes-pequenos">
         <button class="btn btn-secondary" id="btnSairSalaJogando">Sair da sala</button>
+      </div>
+
+      <div class="stop-overlay" id="overlayStop" style="display: none">
+        <div class="stop-overlay-conteudo">
+          <img class="placa placa-overlay" src="img/stop/placa-gritando.webp?v=1" alt="" />
+          <div class="stop-overlay-texto">STOP!</div>
+          <div class="stop-overlay-quem" id="overlayQuem"></div>
+        </div>
       </div>
     </div>
 
     <!-- Contestação: revisão das respostas antes de fechar a pontuação -->
     <div id="areaContestacao" style="display: none">
-      <div class="stop-topo">
-        <div class="stop-timer" id="contestacaoTimer">1:00</div>
-      </div>
-      <p>
-        Alguém escreveu algo que não vale? Clique em <strong>Contestar</strong>. Se a
-        maioria dos outros jogadores concordar, a resposta não pontua.
-      </p>
-
-      <div class="stop-tabela-wrap">
-        <table class="stop-tabela" id="tabelaContestacao"></table>
+      <div class="stop-painel-topo stop-painel-topo-baixo">
+        <img class="placa placa-media" src="img/stop/placa-pensando.webp?v=1" alt="" />
+        <div class="stop-balao stop-balao-curto">Alguma resposta não vale? Toque em <b>Contestar</b>. Se a maioria concordar, ela não pontua.</div>
+        <div class="stop-relogio stop-relogio-pequeno">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="fundo" cx="50" cy="50" r="44"/><circle class="progresso" id="contestacaoProgresso" cx="50" cy="50" r="44"/></svg>
+          <span class="stop-timer" id="contestacaoTimer">1:00</span>
+        </div>
       </div>
 
-      <div style="text-align: center; margin-top: 18px">
-        <button type="button" class="btn btn-primary" id="btnProntoContestacao">✅ Terminei de contestar</button>
-        <span class="stop-contagem-votos" id="prontosContestacaoTexto"></span>
-      </div>
+      <div class="stop-revisao" id="tabelaContestacao"></div>
 
-      <div style="text-align: center; margin-top: 14px">
+      <div class="stop-botoes">
+        <button type="button" class="btn btn-primary btn-grande" id="btnProntoContestacao">Terminei de revisar</button>
+      </div>
+      <p class="stop-contagem-votos" id="prontosContestacaoTexto"></p>
+
+      <div class="stop-botoes stop-botoes-pequenos">
         <button class="btn btn-secondary" id="btnSairSalaContestacao">Sair da sala</button>
       </div>
     </div>
 
     <!-- Resultado da rodada -->
     <div id="areaResultado" style="display: none">
-      <p class="sala-status">Letra sorteada: <span id="resultadoLetra"></span></p>
-
-      <div class="stop-tabela-wrap">
-        <table class="stop-tabela" id="tabelaResultado"></table>
+      <div class="stop-podio-titulo">
+        <img class="placa placa-media" src="img/stop/placa-comemorando.webp?v=1" alt="" />
+        <div>
+          <span class="stop-letra-rotulo">Rodada da letra</span>
+          <div class="stop-letra stop-letra-pequena" id="resultadoLetra"></div>
+        </div>
       </div>
 
-      <div class="placar" id="placarTotal"></div>
+      <div class="stop-podio" id="placarTotal"></div>
 
-      <div style="margin-top: 20px">
-        <button class="btn btn-primary" id="btnNovaRodada">Nova rodada</button>
+      <div class="stop-revisao" id="tabelaResultado"></div>
+
+      <div class="stop-botoes">
+        <button class="btn btn-primary btn-grande" id="btnNovaRodada">Nova rodada</button>
+      </div>
+      <div class="stop-botoes stop-botoes-pequenos">
         <button class="btn btn-secondary" id="btnSairSalaResultado">Sair da sala</button>
         <button class="btn btn-danger" id="btnCancelarSalaResultado" style="display: none">Cancelar sala</button>
       </div>
@@ -123,7 +180,8 @@
 <script src="js/firebase-init.js?v=2"></script>
 <script src="js/auth.js?v=2"></script>
 <script src="js/online.js?v=2"></script>
-<script src="js/stop.js?v=2"></script>
+<script src="js/sons.js?v=1"></script>
+<script src="js/stop.js?v=4"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>
