@@ -9,7 +9,10 @@
 <link rel="icon" href="icones/icone-192.png" />
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="Jogos" />
-<link rel="stylesheet" href="css/style.css?v=3" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" />
+<link rel="stylesheet" href="css/style.css?v=4" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -18,12 +21,13 @@
 </head>
 <body>
 <div class="page-wrap">
-  <div class="top-bar">
-    <h2 id="saudacao">Olá!</h2>
-    <div class="actions">
-      <button class="btn btn-danger" id="btnSair">Sair</button>
+  <header class="home-topo">
+    <div>
+      <h1>🎉 Jogos da Família</h1>
+      <p id="saudacao">Olá!</p>
     </div>
-  </div>
+    <button class="btn btn-sair-claro" id="btnSair">Sair</button>
+  </header>
 
   <div class="online-painel aviso-convites" id="painelConvitesPendentes" style="display: none">
     <h4>🔔 Você tem convite(s) esperando resposta!</h4>
@@ -83,7 +87,7 @@
 <script src="js/online.js?v=2"></script>
 <script src="js/home.js?v=2"></script>
 <script>
-  document.getElementById("saudacao").textContent = "Olá, " + getUser() + "!";
+  document.getElementById("saudacao").textContent = "Olá, " + getUser() + "! Do que vamos brincar hoje?";
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>
 <script src="js/instalar.js?v=1"></script>
