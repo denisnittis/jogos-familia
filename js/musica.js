@@ -1041,17 +1041,42 @@ function renderizarFim(sala) {
     })
     .join("");
 
+  // Cada música mostra se você acertou (verde, ✓), errou (vermelho, ✗) ou não respondeu.
+  let nAcertos = 0;
+  let nErros = 0;
+  let nSem = 0;
   $("listaTocadas").innerHTML = p.musicas
     .map((m, i) => {
-      const r = resultadoDaMusica(m, (sala.respostas || {})[i]);
-      const quem = r.certos.length ? `1º ${escaparHtml(r.certos[0])}` : "ninguém acertou";
+      const resp = (sala.respostas || {})[i] || {};
+      const r = resultadoDaMusica(m, resp);
+      const minha = resp[eu];
+      let estado, texto;
+      if (minha && minha.op === m.certa) {
+        estado = "acertou";
+        nAcertos++;
+        texto = modoSolo ? `Acertou · +${r.pontos[eu]}` : `Acertou em ${r.posicao[eu]}º · +${r.pontos[eu]}`;
+      } else if (minha) {
+        estado = "errou";
+        nErros++;
+        texto = "Errou";
+      } else {
+        estado = "sem";
+        nSem++;
+        texto = "Não respondeu";
+      }
+      const selo = estado === "acertou" ? "✓" : estado === "errou" ? "✗" : "–";
       return (
-        `<a class="mu-tocada" href="${escaparHtml(m.link || "https://www.deezer.com/track/" + m.id)}" target="_blank" rel="noopener">` +
-        `<img src="${escaparHtml(m.capa || "")}" alt="" loading="lazy" />` +
-        `<span><b>${escaparHtml(m.t)}</b><small>${escaparHtml(m.a)} · ${modoSolo ? (r.certos.length ? "acertou" : "errou") : quem}</small></span></a>`
+        `<a class="mu-tocada ${estado}" href="${escaparHtml(m.link || "https://www.deezer.com/track/" + m.id)}" target="_blank" rel="noopener">` +
+        `<span class="mu-tocada-capa"><img src="${escaparHtml(m.capa || "")}" alt="" loading="lazy" /><i class="mu-tocada-selo">${selo}</i></span>` +
+        `<span class="mu-tocada-texto"><b>${escaparHtml(m.t)}</b><small>${escaparHtml(m.a)}</small>` +
+        `<em class="mu-tocada-resultado">${texto}</em></span></a>`
       );
     })
     .join("");
+  $("resumoTocadas").innerHTML =
+    `<span class="mu-resumo acertou">✓ ${nAcertos} acerto${nAcertos === 1 ? "" : "s"}</span>` +
+    `<span class="mu-resumo errou">✗ ${nErros} erro${nErros === 1 ? "" : "s"}</span>` +
+    (nSem ? `<span class="mu-resumo sem">– ${nSem} sem resposta</span>` : "");
 
   const souCriador = modoSolo || sala.criadoPor === eu;
   $("btnJogarDeNovo").style.display = souCriador ? "" : "none";
