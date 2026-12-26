@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jogo da Memória - Jogos da Família</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#1247c4" />
+<link rel="icon" href="icones/icone-192.png" />
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="Jogos" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
+<link rel="stylesheet" href="css/style.css?v=16" />
+<script>
+  if (!localStorage.getItem("ff_user")) {
+    window.location.href = "index.html";
+  }
+</script>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="top-bar">
+    <h2><span class="titulo-icone icone-memoria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="9" height="13" rx="2" transform="rotate(-8 7 11.5)"/><rect x="12.5" y="5" width="9" height="13" rx="2" transform="rotate(8 17 11.5)"/><path d="M17 9.5c-.9-.9-2.3-.2-2 1 .3 1.1 2 2.3 2 2.3s1.7-1.2 2-2.3c.3-1.2-1.1-1.9-2-1z"/></svg></span>Jogo da Memória</h2>
+    <div class="actions">
+      <button class="btn btn-secondary btn-som" id="btnSom" type="button" title="Desligar som"></button>
+      <a class="btn btn-secondary" href="home.html">← Menu</a>
+      <button class="btn btn-danger" id="btnSair">Sair</button>
+    </div>
+  </div>
+
+  <div class="game-card memoria-card">
+    <div class="modo-select">
+      <button class="btn btn-primary" data-modo="solo">Sozinho</button>
+      <button class="btn btn-secondary" data-modo="2p">2 Jogadores</button>
+      <button class="btn btn-secondary" data-modo="cpu">Contra a Coruja</button>
+    </div>
+
+    <div class="memoria-nivel" id="nivel">
+      <button type="button" data-nivel="facil"><b>Fácil</b><small>6 pares</small></button>
+      <button type="button" data-nivel="medio"><b>Médio</b><small>8 pares</small></button>
+      <button type="button" data-nivel="dificil"><b>Difícil</b><small>12 pares</small></button>
+    </div>
+
+    <!-- Sozinho: coruja apresentadora + contadores -->
+    <div class="memoria-painel" id="painelSolo">
+      <div class="memoria-coruja" id="corujaSolo">
+        <img class="coruja" src="img/memoria/coruja-neutro.webp?v=1" alt="Coruja" />
+        <div class="memoria-balao" id="balaoSolo">Vamos lá! Ache os pares de bichinhos.</div>
+      </div>
+      <div class="memoria-contadores">
+        <div class="contador"><span>Jogadas</span><b id="jogadas">0</b></div>
+        <div class="contador"><span>Tempo</span><b id="tempo">0:00</b></div>
+        <div class="contador"><span>Pares</span><b id="pares">0/6</b></div>
+        <div class="contador recorde"><span>Recorde</span><b id="recorde">—</b></div>
+      </div>
+    </div>
+
+    <!-- 2 jogadores / contra a coruja -->
+    <div class="velha-duelo memoria-duelo" id="painelDuelo" style="display: none">
+      <div class="duelo-jogador" id="card1">
+        <div class="duelo-avatar"><span class="memoria-ficha ficha-1">1</span></div>
+        <div class="duelo-nome" id="nome1">Jogador 1</div>
+        <div class="duelo-pontos" id="pontos1">0</div>
+      </div>
+      <div class="duelo-meio">
+        <span class="duelo-vs">VS</span>
+        <span class="duelo-empates"><b id="paresRestam">6</b> pares</span>
+      </div>
+      <div class="duelo-jogador" id="card2">
+        <div class="duelo-avatar" id="avatar2"><span class="memoria-ficha ficha-2">2</span></div>
+        <div class="duelo-nome" id="nome2">Jogador 2</div>
+        <div class="duelo-pontos" id="pontos2">0</div>
+      </div>
+    </div>
+
+    <div class="status-msg memoria-status" id="status"></div>
+
+    <div class="memoria-mesa">
+      <div class="memoria-grade" id="grade"></div>
+      <div class="memoria-combo" id="combo" aria-live="polite"></div>
+    </div>
+
+    <button class="btn btn-primary" id="btnNovo">Embaralhar e recomeçar</button>
+  </div>
+</div>
+
+<!-- Fim de jogo -->
+<div class="memoria-fim" id="fim" hidden>
+  <div class="memoria-fim-caixa">
+    <img class="coruja" id="fimCoruja" src="img/memoria/coruja-comemorando.webp?v=1" alt="Coruja" />
+    <h3 id="fimTitulo">Parabéns!</h3>
+    <div class="memoria-estrelas" id="fimEstrelas"></div>
+    <p id="fimTexto"></p>
+    <div class="memoria-fim-botoes">
+      <button class="btn btn-primary" id="btnDeNovo">Jogar de novo</button>
+      <button class="btn btn-secondary" id="btnFechar">Ver as cartas</button>
+    </div>
+  </div>
+</div>
+<canvas class="memoria-confete" id="confete" aria-hidden="true"></canvas>
+
+<script src="js/auth.js?v=2"></script>
+<script src="js/sons.js?v=1"></script>
+<script src="js/memoria.js?v=1"></script>
+<script>
+  document.getElementById("btnSair").addEventListener("click", logout);
+</script>
+</body>
+</html>

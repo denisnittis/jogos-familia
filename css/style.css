@@ -375,6 +375,7 @@ h1, h2, h3, h4,
 .menu-card[href="batalha.html"], .icone-batalha { --cor1: #34d1bf; --cor2: #109488; }
 .menu-card[href="stop.html"], .icone-stop { --cor1: #ff7a9a; --cor2: #e3335f; }
 .menu-card[href="milhao.html"], .icone-milhao { --cor1: #ffd55a; --cor2: #e39b00; }
+.menu-card[href="memoria.html"], .icone-memoria { --cor1: #8ee05a; --cor2: #2fa84f; }
 
 .menu-card.disabled {
   opacity: 0.55;
@@ -2753,6 +2754,538 @@ h1, h2, h3, h4,
 .stop-podio-rodada { font-weight: 900; color: #2b8a3e; font-size: 0.9rem; }
 .stop-podio-total { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 700; font-size: 1.35rem; color: #16357a; }
 .stop-podio-total small { font-size: 0.75rem; color: #6b7aa6; }
+
+/* ---------- Jogo da Memória ---------- */
+.memoria-nivel {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: -4px 0 16px;
+}
+
+.memoria-nivel button {
+  display: grid;
+  gap: 0;
+  min-width: 92px;
+  padding: 7px 14px 6px;
+  border: none;
+  border-radius: 16px;
+  background: #edf2fc;
+  color: #2a3558;
+  box-shadow: 0 3px 0 #d3ddf2;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.memoria-nivel button b {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.memoria-nivel button small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.memoria-nivel button:hover {
+  transform: translateY(-2px);
+}
+
+.memoria-nivel button.selecionado {
+  background: linear-gradient(180deg, #8ee05a, #2fa84f);
+  color: #fff;
+  box-shadow: 0 3px 0 #1f7a37;
+}
+
+/* coruja + contadores (modo sozinho) */
+.memoria-painel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 640px;
+  margin: 0 auto 6px;
+}
+
+.memoria-coruja {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.memoria-coruja .coruja {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px rgba(5, 20, 70, 0.25));
+}
+
+.coruja.reage {
+  animation: robo-reage 0.5s ease;
+}
+
+.memoria-balao {
+  position: relative;
+  padding: 9px 13px;
+  border-radius: 16px;
+  background: #f1f7ec;
+  border: 2px solid #c8e8b4;
+  color: #24452a;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 500;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.memoria-balao::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: #f1f7ec;
+  border-left: 2px solid #c8e8b4;
+  border-bottom: 2px solid #c8e8b4;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.memoria-balao.novo {
+  animation: balao-pula 0.35s ease;
+}
+
+@keyframes balao-pula {
+  0% { transform: scale(0.85); opacity: 0.4; }
+  70% { transform: scale(1.04); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.memoria-contadores {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.contador {
+  display: grid;
+  justify-items: center;
+  min-width: 78px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: #f5f8ff;
+  box-shadow: inset 0 -3px 0 #e1e8f7;
+}
+
+.contador span {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7699;
+}
+
+.contador b {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f2557;
+  line-height: 1.1;
+}
+
+.contador.recorde {
+  background: #fff8db;
+  box-shadow: inset 0 -3px 0 #f5e3a3;
+}
+
+.contador.recorde span {
+  color: #a07400;
+}
+
+/* duelo */
+.memoria-ficha {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  color: #fff;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 1.6rem;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+  transform: rotate(-5deg);
+}
+
+.ficha-1 { background: linear-gradient(160deg, #ffb347, #f2682f); }
+.ficha-2 { background: linear-gradient(160deg, #5ea2ff, #3f5bf5); transform: rotate(5deg); }
+
+.duelo-jogador.com-coruja .duelo-avatar {
+  width: 84px;
+  height: 92px;
+  margin-top: -18px;
+}
+
+.duelo-avatar .coruja {
+  width: 104px;
+  height: 104px;
+  margin-top: -10px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgba(5, 20, 70, 0.25));
+}
+
+.memoria-status {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  color: #2a3558;
+  min-height: 1.4em;
+  margin: 8px auto 0;
+}
+
+/* mesa */
+.memoria-mesa {
+  position: relative;
+  margin: 12px auto 20px;
+  padding: clamp(10px, 2.5vw, 18px);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.28), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 12px, transparent 12px 24px),
+    linear-gradient(165deg, #4cc764, #1f8f45);
+  box-shadow: inset 0 -7px 0 rgba(0, 0, 0, 0.18), inset 0 0 0 4px rgba(255, 255, 255, 0.18), 0 16px 28px -14px rgba(5, 20, 70, 0.65);
+}
+
+.memoria-grade {
+  --colunas: 4;
+  --gap: clamp(7px, 1.8vw, 12px);
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), 1fr);
+  gap: var(--gap);
+  max-width: calc(var(--colunas) * 128px);
+  margin: 0 auto;
+  perspective: 900px;
+}
+
+.carta {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: carta-entra 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+@keyframes carta-entra {
+  from { transform: translateY(-30px) scale(0.6) rotate(-8deg); opacity: 0; }
+}
+
+.carta-giro {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.carta.virada .carta-giro,
+.carta.achada .carta-giro {
+  transform: rotateY(180deg);
+}
+
+.carta-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22), 0 8px 14px -6px rgba(0, 0, 0, 0.45);
+}
+
+.carta-verso {
+  background: #ff8a3d url("../img/memoria/verso.webp?v=1") center / cover;
+  border: 3px solid #fff;
+}
+
+.carta:not(.virada):not(.achada):hover .carta-giro {
+  transform: translateY(-4px) rotate(-1.5deg);
+}
+
+.carta-frente {
+  transform: rotateY(180deg);
+  background: #fff;
+  border: 3px solid #fff;
+}
+
+.carta-frente img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carta-nome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3px 2px 4px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+  color: #fff;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.62rem, 2.4vw, 0.9rem);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.carta.achada {
+  cursor: default;
+  animation: carta-acerto 0.6s ease;
+}
+
+.carta.achada .carta-frente {
+  border-color: #ffd54a;
+  box-shadow: 0 0 0 3px #ffd54a, 0 0 22px 4px rgba(255, 213, 74, 0.8), 0 4px 0 rgba(0, 0, 0, 0.22);
+}
+
+@keyframes carta-acerto {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.14) rotate(-3deg); }
+  65% { transform: scale(0.97) rotate(2deg); }
+  100% { transform: scale(1); }
+}
+
+.carta.errou {
+  animation: carta-erro 0.45s ease;
+}
+
+.carta.errou .carta-frente {
+  border-color: #ff5d6c;
+}
+
+@keyframes carta-erro {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-3deg); }
+  40% { transform: translateX(6px) rotate(3deg); }
+  60% { transform: translateX(-4px) rotate(-2deg); }
+  80% { transform: translateX(3px); }
+}
+
+/* aviso "Leão! Sequência x3" */
+.memoria-combo {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+.memoria-combo b {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: clamp(2rem, 8vw, 3.2rem);
+  font-weight: 700;
+  color: #fff;
+  -webkit-text-stroke: 2px #1b5e20;
+  text-shadow: 0 4px 0 #1b5e20, 0 10px 20px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.memoria-combo small {
+  margin-top: 4px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: #ffc83d;
+  color: #6b4a00;
+  font-weight: 900;
+  font-size: 0.95rem;
+  box-shadow: 0 3px 0 #d99a00;
+}
+
+.memoria-combo.mostra {
+  animation: combo-aparece 1.3s ease forwards;
+}
+
+@keyframes combo-aparece {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-8deg); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(3deg); }
+  30% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+  75% { opacity: 1; transform: translate(-50%, -60%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -80%) scale(0.9); }
+}
+
+/* fim de jogo */
+.memoria-fim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 24, 80, 0.55);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.25s ease;
+}
+
+.memoria-fim[hidden] {
+  display: none;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+.memoria-fim-caixa {
+  width: min(360px, 100%);
+  padding: 0 22px 22px;
+  border-radius: 28px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 8px 0 rgba(5, 20, 70, 0.2), 0 30px 60px rgba(5, 20, 70, 0.45);
+  animation: fim-entra 0.5s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes fim-entra {
+  from { transform: scale(0.6) translateY(40px); opacity: 0; }
+}
+
+.memoria-fim-caixa .coruja {
+  width: 150px;
+  height: 150px;
+  margin: -70px auto 0;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgba(5, 20, 70, 0.3));
+}
+
+.memoria-fim-caixa h3 {
+  margin: 4px 0 6px;
+  color: #0f2557;
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.memoria-fim-caixa p {
+  margin: 8px 0 16px;
+  color: #4a5578;
+  font-weight: 700;
+}
+
+.memoria-estrelas {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.estrela svg {
+  width: 46px;
+  height: 46px;
+  fill: #e3e9f5;
+  stroke: #cfd8ea;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.estrela:nth-child(2) svg {
+  width: 56px;
+  height: 56px;
+  margin-top: -8px;
+}
+
+.estrela.cheia svg {
+  fill: #ffc83d;
+  stroke: #e39b00;
+  filter: drop-shadow(0 3px 0 #d99a00);
+  animation: estrela-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+  animation-delay: calc(0.3s + var(--i, 0) * 0.22s);
+}
+
+@keyframes estrela-pop {
+  from { transform: scale(0) rotate(-90deg); }
+}
+
+.memoria-fim-botoes {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.memoria-confete {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .memoria-grade {
+    grid-template-columns: repeat(var(--colunas-celular, var(--colunas)), 1fr);
+    max-width: none;
+  }
+
+  .memoria-painel {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .memoria-coruja .coruja {
+    width: 74px;
+    height: 74px;
+  }
+
+  .memoria-balao {
+    font-size: 0.88rem;
+  }
+
+  .memoria-contadores {
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+  }
+
+  .contador {
+    min-width: 0;
+    padding: 4px 4px;
+  }
+
+  .contador b {
+    font-size: 1.05rem;
+  }
+
+  .memoria-card {
+    padding: 16px 12px;
+  }
+
+  .memoria-mesa {
+    margin-left: -4px;
+    margin-right: -4px;
+  }
+
+  .carta-face {
+    border-radius: 10px;
+    border-width: 2px;
+  }
+}
 
 /* ---------- Mobile ---------- */
 @media (max-width: 600px) {
