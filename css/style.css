@@ -416,69 +416,159 @@ h1, h2, h3, h4,
 
 /* ---------- Forca ---------- */
 .forca-figure {
-  background: linear-gradient(180deg, #16357a, #0f2557);
-  padding: 10px;
-  border-radius: 18px;
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.2);
-  display: inline-block;
-  margin-bottom: 12px;
-  width: 220px;
-  max-width: 70vw;
+  position: relative;
+  display: block;
+  width: 260px;
+  max-width: 78vw;
+  margin: 4px auto 40px;
+  padding: 0;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #0b2a7a 0%, #1747c0 70%, #2a6cf0 100%);
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18), 0 10px 22px -10px rgba(5, 20, 70, 0.6);
 }
 
 .forca-figure svg {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 22px;
+}
+
+.forca-ceu circle {
+  fill: #fff;
+  opacity: 0.75;
+}
+
+.forca-ceu .lua {
+  fill: #ffe9a8;
+  opacity: 1;
+}
+
+.forca-chao {
+  fill: #2fbf71;
 }
 
 .forca-poste line {
-  stroke: #c8a26b;
-  stroke-width: 6;
+  stroke: #d99a5b;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.forca-corda {
+  stroke: #f1deb4;
+  stroke-width: 3;
   stroke-linecap: round;
 }
 
 .forca-boneco circle,
 .forca-boneco line,
 .forca-boneco path {
-  stroke: #ffe08a;
+  stroke: #fff;
   stroke-width: 5;
   stroke-linecap: round;
   fill: none;
 }
 
-.forca-boneco .nova,
+.forca-boneco .nova {
+  animation: forca-aparece 0.4s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 .forca-boneco .rosto {
-  animation: forca-aparece 0.35s ease-out;
+  animation: forca-aparece 0.4s ease-out;
 }
 
 .forca-boneco .rosto line,
-.forca-boneco .rosto path {
+.forca-boneco .rosto path,
+.forca-boneco .rosto circle {
+  stroke: #0f2557;
   stroke-width: 2.5;
+}
+
+.forca-boneco .rosto circle {
+  fill: #0f2557;
+  stroke-width: 0;
+}
+
+.forca-boneco circle {
+  fill: #ffcf6e;
 }
 
 @keyframes forca-aparece {
   from {
     opacity: 0;
+    transform: scale(0.6);
   }
+}
+
+/* chances que restam, logo abaixo da figura */
+.forca-vidas {
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: #edf2fc;
+  box-shadow: 0 2px 0 #d3ddf2;
+}
+
+.forca-vidas .vida svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  fill: #ff5d7a;
+}
+
+.forca-vidas .vida.perdida svg {
+  fill: #c9d4ec;
+}
+
+.forca-vidas .vida.caiu {
+  animation: vida-cai 0.5s ease-out;
+}
+
+@keyframes vida-cai {
+  0% { transform: scale(1.6); }
+  60% { transform: scale(0.8); }
 }
 
 .forca-categorias {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 2px 2px 8px;
+  padding: 2px 2px 10px;
   margin-bottom: 8px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+
+.forca-categorias::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 601px) {
+  .forca-categorias {
+    flex-wrap: wrap;
+    justify-content: center;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 .forca-categorias button {
   flex: 0 0 auto;
-  padding: 6px 12px;
+  padding: 7px 14px;
   border-radius: 999px;
-  border: 2px solid #c5d6ff;
-  background: #fff;
-  font-weight: 700;
+  border: none;
+  background: #edf2fc;
+  color: #2a3558;
+  box-shadow: 0 2px 0 #d3ddf2;
+  font-weight: 800;
   font-size: 0.85rem;
   cursor: pointer;
   white-space: nowrap;
@@ -486,45 +576,120 @@ h1, h2, h3, h4,
 
 .forca-categorias button.selecionado {
   background: #2f6bff;
-  border-color: #2f6bff;
   color: #fff;
+  box-shadow: 0 2px 0 #0f33a3;
 }
 
 .forca-sequencia {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.forca-stat {
   font-weight: 700;
-  color: #16357a;
-  margin-bottom: 10px;
-  white-space: pre;
+  font-size: 0.9rem;
+  color: #2a3558;
+  background: #f5f8ff;
+  border: 1.5px solid #dbe4f7;
+  border-radius: 99px;
+  padding: 4px 12px;
+}
+
+.forca-stat b {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  color: #1d4fe0;
+  margin-left: 2px;
 }
 
 .forca-categoria-atual {
-  display: inline-block;
-  background: #fff3c4;
-  color: #8a6d00;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff4cc;
+  color: #7a5600;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
   border-radius: 999px;
-  padding: 4px 14px;
+  padding: 5px 16px 5px 6px;
+  box-shadow: 0 2px 0 #f1d78a;
 }
 
-.palavra span {
-  display: inline-block;
-  margin: 0 2px;
+.forca-categoria-atual small {
+  font-family: "Nunito", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: #e39b00;
+  border-radius: 99px;
+  padding: 3px 9px;
 }
 
-.palavra .espaco {
-  width: 0.8em;
+.forca-categoria-atual:empty {
+  display: none;
 }
 
-.palavra .revelada {
-  color: #d32f2f;
-}
-
+/* palavra em quadradinhos (Forca) */
 .palavra {
-  font-size: 2rem;
-  letter-spacing: 8px;
-  font-weight: 700;
-  margin: 18px 0;
-  color: #333;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 14px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  color: #0f2557;
+}
+
+.palavra-grupo {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.palavra .letra {
+  --tam: min(40px, calc((100cqw - (var(--n, 8) - 1) * 5px) / var(--n, 8)));
+  display: grid;
+  place-items: center;
+  width: var(--tam);
+  height: calc(var(--tam) * 1.2);
+  font-size: calc(var(--tam) * 0.68);
+  font-weight: 600;
+  border-radius: 9px;
+  background: #edf2fc;
+  box-shadow: inset 0 -3px 0 #c5d6ff;
+}
+
+.palavra .letra.certa {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #2f6bff, inset 0 -4px 0 #2f6bff;
+}
+
+.palavra .letra.nova {
+  animation: letra-aparece 0.35s ease-out;
+}
+
+.palavra .letra.revelada {
+  color: #e3335f;
+  background: #fff0f3;
+  box-shadow: inset 0 -3px 0 #ffb3c2;
+}
+
+.palavra .letra.simbolo {
+  background: none;
+  box-shadow: none;
+  width: auto;
+}
+
+@keyframes letra-aparece {
+  0% { transform: translateY(6px) scale(0.7); opacity: 0; }
+  70% { transform: translateY(-3px) scale(1.08); opacity: 1; }
 }
 
 .teclado {
@@ -534,6 +699,21 @@ h1, h2, h3, h4,
   gap: 6px;
   max-width: 520px;
   margin: 0 auto;
+}
+
+.forca-card .teclado {
+  max-width: 372px;
+}
+
+.forca-card .tecla {
+  width: calc((100% - 36px) / 7);
+  height: auto;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 1 / 1.05;
+  padding: 0;
+  font-size: 1.15rem;
+  border-radius: 12px;
 }
 
 .tecla {
@@ -565,13 +745,20 @@ h1, h2, h3, h4,
 }
 
 .tecla.certa {
-  background: #6bcf6b;
+  background: #2fbf71;
   color: #fff;
+  box-shadow: 0 3px 0 #1d8f52;
 }
 
 .tecla.errada {
-  background: #ff6b6b;
+  background: #ff5d6c;
   color: #fff;
+  box-shadow: 0 3px 0 #d6384a;
+}
+
+.tecla.certa:disabled,
+.tecla.errada:disabled {
+  opacity: 0.85;
 }
 
 .status-msg {
@@ -587,6 +774,63 @@ h1, h2, h3, h4,
 
 .status-msg.lose {
   color: #d32f2f;
+}
+
+.forca-card .status-msg {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  margin: 12px auto;
+  min-height: 0;
+}
+
+.forca-card .status-msg:empty {
+  margin: 6px auto;
+}
+
+.forca-card .status-msg.win,
+.forca-card .status-msg.lose {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 16px;
+  animation: status-pula 0.45s ease-out;
+}
+
+.forca-card .status-msg.win {
+  color: #0f6b3c;
+  background: #dcf7e8;
+  box-shadow: 0 3px 0 #9fe0bd;
+}
+
+.forca-card .status-msg.lose {
+  color: #a3173a;
+  background: #ffe3ea;
+  box-shadow: 0 3px 0 #ffb3c2;
+}
+
+@keyframes status-pula {
+  0% { transform: scale(0.7); opacity: 0; }
+  70% { transform: scale(1.05); opacity: 1; }
+}
+
+/* seletor Sozinho / Online em forma de interruptor */
+.forca-card .modo-jogo-select {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #edf2fc;
+  margin-bottom: 16px;
+}
+
+.forca-card .modo-jogo-select .btn {
+  padding: 8px 18px;
+  border-radius: 12px;
+}
+
+.forca-card .modo-jogo-select .btn-secondary {
+  background: transparent;
+  box-shadow: none;
+  color: #5b6584;
 }
 
 /* ---------- Jogo da velha ---------- */
@@ -1292,13 +1536,7 @@ h1, h2, h3, h4,
   }
 
   .forca-figure {
-    width: 180px;
-  }
-
-  .palavra {
-    font-size: 1.4rem;
-    letter-spacing: 4px;
-    word-break: break-all;
+    width: 220px;
   }
 
   .teclado {

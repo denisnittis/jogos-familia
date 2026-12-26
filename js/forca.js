@@ -14,11 +14,18 @@ const ROSTO_TRISTE =
   '<line x1="143" y1="57" x2="147" y2="61" /><line x1="147" y1="57" x2="143" y2="61" />' +
   '<path d="M134 70 q6 -5 12 0" /></g>';
 
+const ROSTO_FELIZ =
+  '<g class="rosto"><circle cx="134.5" cy="59" r="1.6" /><circle cx="145.5" cy="59" r="1.6" />' +
+  '<path d="M134 66 q6 5 12 0" /></g>';
+
 const MAX_ERROS = PARTES_BONECO.length;
 const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const TEMPO_LETRA_MS = 60 * 1000;
 
-// Desenha a forca com "erros" partes do boneco.
+const CORACAO =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.5 2.6C20.5 15.6 12 21 12 21z"/></svg>';
+
+// Desenha o cenário da forca com "erros" partes do boneco e as chances que restam.
 function desenharForca(el, erros) {
   const n = Math.min(erros, MAX_ERROS);
   if (el.dataset.erros === String(n)) return; // nada mudou
@@ -27,14 +34,56 @@ function desenharForca(el, erros) {
   const partes = PARTES_BONECO.slice(0, n).map((parte, i) =>
     i >= anterior && n > anterior ? '<g class="nova">' + parte + "</g>" : parte
   );
+  const vidas = Array.from({ length: MAX_ERROS }, (_, i) =>
+    '<span class="vida' + (i >= MAX_ERROS - n ? " perdida" : "") + (i === MAX_ERROS - n && n > anterior ? " caiu" : "") + '">' + CORACAO + "</span>"
+  ).join("");
   el.dataset.erros = String(n);
   el.innerHTML =
     '<svg viewBox="0 0 200 180" role="img" aria-label="Forca com ' + n + ' de ' + MAX_ERROS + ' erros">' +
-    '<g class="forca-poste"><line x1="20" y1="170" x2="110" y2="170" /><line x1="50" y1="170" x2="50" y2="15" />' +
-    '<line x1="48" y1="15" x2="142" y2="15" /><line x1="140" y1="15" x2="140" y2="46" />' +
-    '<line x1="50" y1="45" x2="80" y2="15" /></g>' +
-    '<g class="forca-boneco">' + partes.join("") + (n >= MAX_ERROS ? ROSTO_TRISTE : "") + "</g>" +
-    "</svg>";
+    '<g class="forca-ceu"><circle class="lua" cx="176" cy="28" r="10" /><circle cx="22" cy="24" r="1.6" />' +
+    '<circle cx="96" cy="40" r="1.3" /><circle cx="186" cy="70" r="1.4" /><circle cx="16" cy="92" r="1.2" />' +
+    '<circle cx="168" cy="110" r="1.2" /></g>' +
+    '<path class="forca-chao" d="M0 166 Q100 150 200 166 V180 H0z" />' +
+    '<g class="forca-poste"><line x1="22" y1="164" x2="104" y2="164" /><line x1="50" y1="164" x2="50" y2="15" />' +
+    '<line x1="46" y1="15" x2="146" y2="15" /><line x1="50" y1="45" x2="80" y2="15" /></g>' +
+    '<line class="forca-corda" x1="140" y1="15" x2="140" y2="46" />' +
+    '<g class="forca-boneco">' + partes.join("") + (n >= MAX_ERROS ? ROSTO_TRISTE : n > 0 ? ROSTO_FELIZ : "") + "</g>" +
+    "</svg>" +
+    '<div class="forca-vidas" aria-label="' + (MAX_ERROS - n) + ' chances">' + vidas + "</div>";
+}
+
+// Mostra a palavra em quadradinhos, uma linha por palavra.
+// "acertou(letra)" diz se a letra (sem acento) já foi descoberta;
+// "revelar" mostra as que faltam no fim da rodada.
+function renderizarPalavra(el, palavra, base, acertou, revelar) {
+  const antes = el._palavra === palavra ? el._mostradas : new Set();
+  let pos = 0;
+  let maior = 0;
+  const mostradas = new Set();
+  const grupos = palavra.split(" ").map((trecho) => {
+    maior = Math.max(maior, trecho.length);
+    const letras = trecho
+      .split("")
+      .map((ch) => {
+        const b = base[pos];
+        const i = pos++;
+        if (!ehLetra(b)) return '<span class="letra simbolo">' + ch + "</span>";
+        if (acertou(b)) {
+          mostradas.add(i);
+          const nova = el._palavra === palavra && !antes.has(i);
+          return '<span class="letra certa' + (nova ? " nova" : "") + '">' + ch + "</span>";
+        }
+        if (revelar) return '<span class="letra revelada">' + ch + "</span>";
+        return '<span class="letra"></span>';
+      })
+      .join("");
+    pos++; // o espaço entre as palavras
+    return '<span class="palavra-grupo">' + letras + "</span>";
+  });
+  el._palavra = palavra;
+  el._mostradas = mostradas;
+  el.style.setProperty("--n", Math.max(maior, 6));
+  el.innerHTML = grupos.join("");
 }
 
 // Tira acento e cedilha: "JACARÉ" vira "JACARE", "ONÇA" vira "ONCA".
@@ -121,7 +170,7 @@ function novaPalavra() {
   fimDeJogoSolo = false;
   elStatus.textContent = "";
   elStatus.className = "status-msg";
-  document.getElementById("categoriaAtual").textContent = "Categoria: " + categoriaAtual;
+  document.getElementById("categoriaAtual").innerHTML = "<small>Categoria</small>" + categoriaAtual;
   montarTecladoSolo();
   renderSolo();
 }
@@ -189,19 +238,12 @@ function renderSolo() {
   desenharForca(elFigura, letrasErradas.size);
   // Mostra a letra com acento assim que a letra sem acento for descoberta;
   // no fim do jogo mostra a palavra inteira.
-  elPalavra.innerHTML = palavraAtual
-    .split("")
-    .map((ch, i) => {
-      const base = palavraBase[i];
-      if (!ehLetra(base)) return ch === " " ? '<span class="espaco"></span>' : `<span>${ch}</span>`;
-      if (letrasCertas.has(base)) return `<span>${ch}</span>`;
-      if (fimDeJogoSolo) return `<span class="revelada">${ch}</span>`;
-      return "<span>_</span>";
-    })
-    .join("");
-  document.getElementById("sequenciaForca").textContent =
-    `🔥 Sequência: ${sequencia}   🏆 Recorde: ${recorde}`;
-  btnNovo.textContent = fimDeJogoSolo ? "Próxima palavra" : "Pular palavra";
+  renderizarPalavra(elPalavra, palavraAtual, palavraBase, (l) => letrasCertas.has(l), fimDeJogoSolo);
+  document.getElementById("sequenciaForca").innerHTML =
+    `<span class="forca-stat">🔥 Sequência <b>${sequencia}</b></span>` +
+    `<span class="forca-stat">🏆 Recorde <b>${recorde}</b></span>`;
+  btnNovo.textContent = fimDeJogoSolo ? "Próxima palavra →" : "Pular palavra";
+  btnNovo.className = fimDeJogoSolo ? "btn btn-primary" : "btn btn-secondary";
 }
 
 btnNovo.addEventListener("click", () => {
@@ -435,10 +477,13 @@ function renderizarJogoOnline(sala, rodada, souEscolhedor) {
   }
 
   desenharForca(document.getElementById("figuraOnline"), numErradas);
-  document.getElementById("palavraOnline").textContent = rodada.palavra
-    .split("")
-    .map((l) => (certas[l] ? l : "_"))
-    .join(" ");
+  renderizarPalavra(
+    document.getElementById("palavraOnline"),
+    rodada.palavra,
+    rodada.palavra,
+    (l) => !!certas[l],
+    fimDeRodada
+  );
 
   const elStatusOnline = document.getElementById("statusOnline");
   if (rodada.status === "venceu") {
