@@ -927,49 +927,361 @@ h1, h2, h3, h4,
   flex-wrap: wrap;
 }
 
+/* tabuleiro */
+.velha-tabuleiro {
+  position: relative;
+  width: min(330px, 100%);
+  margin: 14px auto 20px;
+  padding: 12px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #3b7bff, #1d4fe0);
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18), 0 14px 26px -12px rgba(5, 20, 70, 0.6);
+}
+
 .velha-board {
   display: grid;
-  grid-template-columns: repeat(3, 90px);
-  grid-template-rows: repeat(3, 90px);
-  gap: 8px;
-  justify-content: center;
-  margin: 20px auto;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
 }
 
 .velha-cel {
-  background: #e8efff;
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
   border: none;
-  border-radius: 10px;
-  font-size: 2.4rem;
-  font-weight: 800;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 -5px 0 #d3ddf2;
   cursor: pointer;
-  color: #16357a;
+  transition: transform 0.12s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .velha-cel:hover:not(:disabled) {
-  background: #cfdcff;
+  background: #eef4ff;
+  transform: translateY(-2px);
+}
+
+.velha-cel:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 -2px 0 #d3ddf2;
 }
 
 .velha-cel:disabled {
   cursor: default;
 }
 
-.velha-cel.simbolo-x {
-  color: #d32f2f;
+.peca {
+  display: block;
+  width: 82%;
+  height: 82%;
+  margin: auto;
+  fill: none;
+  stroke-linecap: round;
 }
 
-.velha-cel.simbolo-o {
-  color: #1e63b5;
+.velha-cel .peca {
+  position: absolute;
+  inset: 9%;
+}
+
+.peca-x path {
+  stroke: #ff5d6c;
+  stroke-width: 15;
+  filter: drop-shadow(0 3px 0 #d6384a);
+}
+
+.peca-o circle {
+  stroke: #2f9bff;
+  stroke-width: 14;
+  filter: drop-shadow(0 3px 0 #1d6fd0);
+}
+
+/* a peça nova aparece sendo desenhada */
+.velha-cel.nova .peca-x path {
+  stroke-dasharray: 66;
+  stroke-dashoffset: 66;
+  animation: velha-traco 0.22s ease-out forwards;
+}
+
+.velha-cel.nova .peca-x path + path {
+  animation-delay: 0.18s;
+}
+
+.velha-cel.nova .peca-o circle {
+  stroke-dasharray: 158;
+  stroke-dashoffset: 158;
+  transform-origin: 50% 50%;
+  transform: rotate(-90deg);
+  animation: velha-traco 0.4s ease-out forwards;
+}
+
+@keyframes velha-traco {
+  to { stroke-dashoffset: 0; }
 }
 
 .velha-cel.vencedora {
-  background: #ffe066;
-  animation: velha-pulsa 0.6s ease-in-out 3;
+  background: #fff4cc;
+  box-shadow: inset 0 -5px 0 #f1d78a;
+  animation: velha-pulsa 0.5s ease-in-out 0.35s 2;
 }
 
 @keyframes velha-pulsa {
-  50% {
-    transform: scale(1.08);
+  50% { transform: scale(1.07); }
+}
+
+.velha-linha {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.velha-linha .risco {
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: velha-risco 0.45s ease-out 0.2s forwards;
+}
+
+.velha-linha .risco-x { stroke: #d6384a; }
+.velha-linha .risco-o { stroke: #1d6fd0; }
+
+@keyframes velha-risco {
+  to { stroke-dashoffset: 0; }
+}
+
+/* placar em forma de duelo */
+.velha-duelo {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  max-width: 400px;
+  margin: 4px auto 6px;
+}
+
+.duelo-jogador {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px 8px 10px;
+  border-radius: 20px;
+  background: #f5f8ff;
+  border: 2.5px solid transparent;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.duelo-jogador.vez {
+  background: #fff;
+  border-color: #2f6bff;
+  box-shadow: 0 6px 16px -8px rgba(29, 79, 224, 0.6);
+  transform: translateY(-2px);
+}
+
+.duelo-jogador.vez::after {
+  content: "Vez";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+  background: #2f6bff;
+  border-radius: 99px;
+  padding: 2px 9px;
+}
+
+.duelo-jogador.venceu {
+  background: #fff8db;
+  border-color: #ffc83d;
+}
+
+.duelo-jogador.venceu::after {
+  content: "Venceu!";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #6b4a00;
+  background: #ffc83d;
+  border-radius: 99px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.duelo-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+
+.duelo-avatar .peca {
+  width: 46px;
+  height: 46px;
+}
+
+.duelo-avatar .robo {
+  width: 78px;
+  height: 78px;
+  margin-top: -14px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgba(5, 20, 70, 0.25));
+}
+
+.duelo-jogador.com-robo .duelo-avatar {
+  width: 84px;
+  height: 92px;
+  margin-top: -14px;
+}
+
+.duelo-jogador.com-robo .duelo-avatar .robo {
+  width: 104px;
+  height: 104px;
+  margin-top: -12px;
+}
+
+.duelo-avatar .robo.reage {
+  animation: robo-reage 0.5s ease;
+}
+
+@keyframes robo-reage {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.12) rotate(-4deg); }
+  70% { transform: scale(0.96) rotate(3deg); }
+  100% { transform: scale(1); }
+}
+
+.duelo-jogador.com-robo .duelo-avatar .mini-peca {
+  right: -12px;
+  bottom: 2px;
+}
+
+.duelo-avatar .mini-peca {
+  position: absolute;
+  right: -6px;
+  bottom: -2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(5, 20, 70, 0.25);
+  display: grid;
+  place-items: center;
+}
+
+.duelo-avatar .mini-peca .peca {
+  width: 18px;
+  height: 18px;
+}
+
+.duelo-nome {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  color: #2a3558;
+  font-size: 0.98rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duelo-pontos {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #0f2557;
+}
+
+.duelo-meio {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.duelo-vs {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+  background: linear-gradient(180deg, #ffb347, #f2682f);
+  border-radius: 12px;
+  padding: 4px 9px;
+  box-shadow: 0 3px 0 #c44d1c;
+  transform: rotate(-6deg);
+}
+
+.duelo-empates {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #5b6584;
+  white-space: nowrap;
+}
+
+/* status */
+.velha-card .status-msg {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  color: #2a3558;
+  margin: 12px auto 0;
+  min-height: 0;
+}
+
+.velha-card .status-msg.win,
+.velha-card .status-msg.lose,
+.velha-card .status-msg.empate {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 16px;
+  animation: status-pula 0.45s ease-out;
+}
+
+.velha-card .status-msg.win { color: #0f6b3c; background: #dcf7e8; box-shadow: 0 3px 0 #9fe0bd; }
+.velha-card .status-msg.lose { color: #a3173a; background: #ffe3ea; box-shadow: 0 3px 0 #ffb3c2; }
+.velha-card .status-msg.empate { color: #6b4a00; background: #fff4cc; box-shadow: 0 3px 0 #f1d78a; }
+
+/* seletor de modo e nível */
+.velha-card .modo-select {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #edf2fc;
+  margin-bottom: 14px;
+}
+
+.velha-card .modo-select .btn {
+  padding: 8px 14px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.velha-card .modo-select .btn-secondary {
+  background: transparent;
+  box-shadow: none;
+  color: #5b6584;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .velha-cel.nova .peca *,
+  .velha-linha .risco {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }
 
@@ -982,19 +1294,21 @@ h1, h2, h3, h4,
 }
 
 .velha-nivel button {
-  padding: 7px 12px;
+  padding: 7px 14px;
   border-radius: 999px;
-  border: 2px solid #c5d6ff;
-  background: #fff;
-  font-weight: 700;
-  font-size: 0.9rem;
+  border: none;
+  background: #edf2fc;
+  color: #2a3558;
+  box-shadow: 0 2px 0 #d3ddf2;
+  font-weight: 800;
+  font-size: 0.88rem;
   cursor: pointer;
 }
 
 .velha-nivel button.selecionado {
   background: #2f6bff;
-  border-color: #2f6bff;
   color: #fff;
+  box-shadow: 0 2px 0 #0f33a3;
 }
 
 .placar {
@@ -1649,15 +1963,20 @@ h1, h2, h3, h4,
     min-width: 140px;
   }
 
-  .velha-board {
-    grid-template-columns: repeat(3, minmax(72px, 1fr));
-    grid-template-rows: repeat(3, minmax(72px, 22vw));
-    max-width: 320px;
-    gap: 8px;
+  .velha-card .modo-select {
+    display: flex;
+    width: 100%;
   }
 
-  .velha-cel {
-    font-size: 2rem;
+  .velha-card .modo-select .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 6px;
+    font-size: 0.88rem;
+  }
+
+  .duelo-pontos {
+    font-size: 1.7rem;
   }
 
   .placar {
