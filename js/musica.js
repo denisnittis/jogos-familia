@@ -31,6 +31,8 @@ const CATEGORIAS = [
   { id: "mpb", nome: "MPB", cor: "#2f9e44" },
   { id: "pop", nome: "Pop", cor: "#d6336c" },
   { id: "hiphop", nome: "Hip Hop", cor: "#495057" },
+  { id: "dance", nome: "Dance", cor: "#ae3ec9" },
+  { id: "nacionais", nome: "Nacionais", sub: "sucessos brasileiros", cor: "#2b8a3e" },
   { id: "anos70", nome: "Anos 70", cor: "#9c36b5" },
   { id: "anos80", nome: "Anos 80", cor: "#1c7ed6" },
   { id: "anos90", nome: "Anos 90", cor: "#0c8599" },
