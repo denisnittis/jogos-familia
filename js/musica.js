@@ -97,7 +97,7 @@ const POSES = ["neutro", "ouvindo", "comemorando", "surpreso", "triste", "pensan
 // O disco deu lugar à bicha escolhida (Agnes, Cícera ou Pitty), que apresenta o jogo.
 const POSE_BICHO_MUSICA = { ouvindo: "pensando", comemorando: "feliz" };
 function imgDisco(p) {
-  return imgBicho(bichoEscolhido(), POSE_BICHO_MUSICA[p] || p);
+  return imgBicho(bichoEscolhido(), POSE_BICHO_MUSICA[p] || p, "fone");
 }
 function atualizarApresentadora() {
   document.querySelectorAll(".host-bicho").forEach((img) => {
@@ -108,8 +108,8 @@ function atualizarApresentadora() {
 function imgIcone(id) {
   return "img/musica/icone-" + id + ".webp" + V_IMG;
 }
-preCarregarBicho(bichoEscolhido());
-montarEscolhaBicho($("escolhaBicho"), "Quem apresenta", atualizarApresentadora);
+preCarregarBicho(bichoEscolhido(), "fone");
+montarEscolhaBicho($("escolhaBicho"), "Quem apresenta", atualizarApresentadora, "fone");
 atualizarApresentadora();
 
 function poseDisco(pose) {
