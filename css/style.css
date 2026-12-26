@@ -2819,8 +2819,8 @@ h1, h2, h3, h4,
 }
 
 .memoria-coruja .coruja {
-  width: 96px;
-  height: 96px;
+  width: 124px;
+  height: 124px;
   flex-shrink: 0;
   object-fit: contain;
   filter: drop-shadow(0 5px 5px rgba(5, 20, 70, 0.25));
@@ -2968,14 +2968,14 @@ h1, h2, h3, h4,
   display: grid;
   grid-template-columns: repeat(var(--colunas), 1fr);
   gap: var(--gap);
-  max-width: calc(var(--colunas) * 128px);
+  max-width: calc(var(--colunas) * 150px);
   margin: 0 auto;
   perspective: 900px;
 }
 
 .carta {
   position: relative;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 5;
   padding: 0;
   border: none;
   background: none;
@@ -3016,8 +3016,10 @@ h1, h2, h3, h4,
   border: 3px solid #fff;
 }
 
-.carta:not(.virada):not(.achada):hover .carta-giro {
-  transform: translateY(-4px) rotate(-1.5deg);
+@media (hover: hover) {
+  .carta:not(.virada):not(.achada):hover .carta-giro {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
 }
 
 .carta-frente {
@@ -3274,6 +3276,32 @@ h1, h2, h3, h4,
 
   .memoria-card {
     padding: 16px 12px;
+  }
+
+  .memoria-card .modo-select {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .memoria-card .modo-select .btn {
+    min-width: 0;
+    width: auto;
+    white-space: normal;
+    padding: 9px 4px;
+    font-size: 0.86rem;
+    line-height: 1.15;
+  }
+
+  .memoria-nivel button {
+    min-width: 0;
+    flex: 1;
+    padding: 6px 6px 5px;
+  }
+
+  .titulo-curto {
+    display: none;
   }
 
   .memoria-mesa {

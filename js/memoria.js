@@ -157,7 +157,11 @@ function embaralhar(lista) {
 }
 
 function nomeJogador(i) {
-  if (i === 0) return modo === "2p" ? "Jogador 1" : getUser();
+  if (i === 0) {
+    if (modo === "2p") return "Jogador 1";
+    const u = getUser() || "Você";
+    return u.charAt(0).toUpperCase() + u.slice(1);
+  }
   return modo === "cpu" ? "Coruja" : "Jogador 2";
 }
 
