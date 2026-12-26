@@ -1546,10 +1546,26 @@ h1, h2, h3, h4,
   grid-column: 2;
   padding: 6px;
   border-radius: 16px;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cpath d='M0 20c8 0 8-5 16-5s8 5 16 5 8-5 16-5 8 5 16 5' fill='none' stroke='%23ffffff' stroke-opacity='.1' stroke-width='2'/%3E%3C/svg%3E"),
-    radial-gradient(120% 90% at 30% 10%, #3fa2ff 0%, #1d6fe0 45%, #0f4bb0 100%);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), 0 6px 0 #0b3a8f, 0 12px 22px rgba(10, 40, 110, 0.28);
+  overflow: hidden;
+  background: #1b8fd6 url("../img/batalha/mar.webp?v=3") center / cover;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.28), 0 6px 0 #0b5a9a, 0 12px 22px rgba(10, 40, 110, 0.28);
+}
+
+/* segunda camada de ondas que desliza devagar: o mar "mexe" */
+.mar-agua::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../img/batalha/mar-onda.webp?v=3") 0 0 / 320px 320px repeat;
+  opacity: 0.35;
+  mix-blend-mode: screen;
+  animation: mar-mexe 28s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes mar-mexe {
+  from { background-position: 0 0; }
+  to { background-position: 320px 160px; }
 }
 
 .mar-navios,
@@ -1563,13 +1579,15 @@ h1, h2, h3, h4,
   position: absolute;
   inset: 6px;
   pointer-events: none;
+  z-index: 1;
 }
 
 .naval-grid {
   position: relative;
+  z-index: 2;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
   background-size: var(--cel) var(--cel);
   border-radius: 8px;
 }
@@ -1616,7 +1634,7 @@ h1, h2, h3, h4,
   position: relative;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 3px 2px rgba(0, 20, 70, 0.45));
+  filter: drop-shadow(0 4px 3px rgba(0, 30, 80, 0.5));
 }
 
 .navio-sprite img {
@@ -1634,7 +1652,7 @@ h1, h2, h3, h4,
 }
 
 .navio-sprite.afundado img {
-  filter: grayscale(0.7) brightness(0.72) sepia(0.35);
+  filter: grayscale(0.55) brightness(0.62) sepia(0.3);
 }
 
 .naval-cel.acerto.afundada .marca {
@@ -1651,61 +1669,106 @@ h1, h2, h3, h4,
   opacity: 0.55;
 }
 
-/* marcas de tiro */
+/* marcas de tiro (efeitos ilustrados no Google Flow) */
 .naval-cel .marca {
-  width: 78%;
-  height: 78%;
   pointer-events: none;
+  user-select: none;
 }
 
-.naval-cel.acerto .marca {
-  width: 92%;
-  height: 92%;
-  filter: drop-shadow(0 0 4px rgba(255, 150, 30, 0.9));
-  animation: fogo-brilho 1.2s ease-in-out infinite alternate;
+.naval-cel .marca-agua {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 2px rgba(0, 40, 90, 0.6)) brightness(1.08);
 }
 
-@keyframes fogo-brilho {
-  from { transform: scale(0.94) rotate(-4deg); }
-  to { transform: scale(1.04) rotate(4deg); }
+.naval-cel .marca-fogo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
 }
 
-.naval-cel.novo.agua .marca {
-  animation: splash 0.6s ease-out;
+.marca-fogo .fogo {
+  position: relative;
+  width: 104%;
+  height: 104%;
+  transform-origin: 50% 80%;
+  filter: drop-shadow(0 0 5px rgba(255, 140, 20, 0.85));
+  animation: fogo-danca 0.9s ease-in-out var(--atraso, 0s) infinite alternate;
 }
 
-.naval-cel.novo.acerto .marca {
-  animation: explosao 0.55s cubic-bezier(0.2, 1.6, 0.4, 1), fogo-brilho 1.2s ease-in-out 0.55s infinite alternate;
+.marca-fogo .fumaca {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 80%;
+  height: 80%;
+  opacity: 0;
+  animation: fumaca-sobe 2.6s ease-out var(--atraso, 0s) infinite;
 }
 
-.naval-cel.novo::after {
+@keyframes fogo-danca {
+  0% { transform: scale(0.9, 0.95) rotate(-3deg); filter: drop-shadow(0 0 4px rgba(255, 140, 20, 0.8)) brightness(1); }
+  100% { transform: scale(1.05, 1.1) rotate(3deg); filter: drop-shadow(0 0 8px rgba(255, 170, 40, 1)) brightness(1.12); }
+}
+
+@keyframes fumaca-sobe {
+  0% { transform: translate(-50%, -40%) scale(0.4); opacity: 0; }
+  20% { opacity: 0.75; }
+  100% { transform: translate(-30%, -150%) scale(1.25); opacity: 0; }
+}
+
+/* fogo menor em cima do navio já afundado, para ver o casco queimado */
+.naval-cel.acerto.afundada .fogo {
+  width: 70%;
+  height: 70%;
+}
+
+.naval-cel.novo.agua .marca-agua {
+  animation: splash 0.65s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.naval-cel .explosao {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230%;
+  height: 230%;
+  z-index: 3;
+  pointer-events: none;
+  animation: explosao 0.9s ease-out forwards;
+}
+
+.naval-cel.novo {
+  z-index: 3;
+}
+
+.naval-cel.novo.agua::after {
   content: "";
   position: absolute;
   inset: -40%;
   border-radius: 50%;
   border: 3px solid rgba(255, 255, 255, 0.85);
-  animation: onda 0.7s ease-out forwards;
+  animation: onda 0.8s ease-out forwards;
   pointer-events: none;
-}
-
-.naval-cel.novo.acerto::after {
-  border-color: #ffd24a;
 }
 
 @keyframes splash {
   0% { transform: scale(0.2); opacity: 0; }
-  60% { transform: scale(1.25); opacity: 1; }
+  60% { transform: scale(1.35); opacity: 1; }
   100% { transform: scale(1); }
 }
 
 @keyframes explosao {
-  0% { transform: scale(0.1) rotate(-30deg); }
-  100% { transform: scale(1) rotate(0); }
+  0% { transform: translate(-50%, -50%) scale(0.2) rotate(-25deg); opacity: 1; }
+  45% { transform: translate(-50%, -50%) scale(1.05) rotate(0); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
 }
 
 @keyframes onda {
   from { transform: scale(0.3); opacity: 1; }
-  to { transform: scale(1.3); opacity: 0; }
+  to { transform: scale(1.4); opacity: 0; }
 }
 
 .mar.tremer .mar-agua {
@@ -1734,6 +1797,10 @@ h1, h2, h3, h4,
 
 @media (prefers-reduced-motion: reduce) {
   .naval-cel .marca,
+  .marca-fogo .fogo,
+  .marca-fogo .fumaca,
+  .naval-cel .explosao,
+  .mar-agua::before,
   .naval-cel.novo::after,
   .mar.tremer .mar-agua,
   .mar.tremer-forte .mar-agua {
@@ -1762,15 +1829,21 @@ h1, h2, h3, h4,
 .marca-legenda {
   display: inline-grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: #1d6fe0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #1b8fd6 url("../img/batalha/mar.webp?v=3") center / 200px;
+  overflow: hidden;
 }
 
-.marca-legenda svg {
-  width: 20px;
-  height: 20px;
+.marca-legenda .marca,
+.marca-legenda .marca-fogo .fogo {
+  width: 24px;
+  height: 24px;
+}
+
+.marca-legenda .fumaca {
+  display: none;
 }
 
 .naval-frota-status {

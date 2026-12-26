@@ -3,16 +3,16 @@ const JOGO = "batalha";
 // "alt" é a altura do desenho do navio em relação à casa (as ilustrações
 // foram feitas no Google Flow, vistas de cima, com a proa para a direita).
 const FROTA = [
-  { id: "porta", nome: "Porta-Aviões", tamanho: 5, alt: 0.7 },
-  { id: "encouracado", nome: "Encouraçado", tamanho: 4, alt: 0.64 },
-  { id: "cruzador", nome: "Cruzador", tamanho: 3, alt: 0.58 },
-  { id: "submarino", nome: "Submarino", tamanho: 3, alt: 0.52 },
-  { id: "destroyer", nome: "Contratorpedeiro", tamanho: 2, alt: 0.5 },
+  { id: "porta", nome: "Porta-Aviões", tamanho: 5, alt: 0.9 },
+  { id: "encouracado", nome: "Encouraçado", tamanho: 4, alt: 0.86 },
+  { id: "cruzador", nome: "Cruzador", tamanho: 3, alt: 0.84 },
+  { id: "submarino", nome: "Submarino", tamanho: 3, alt: 0.78 },
+  { id: "destroyer", nome: "Contratorpedeiro", tamanho: 2, alt: 0.78 },
 ];
 
 const TAM_TABULEIRO = 10;
 const LETRAS = "ABCDEFGHIJ";
-const V_IMG = "?v=2";
+const V_IMG = "?v=3";
 
 function imgNavio(id) {
   return "img/batalha/navio-" + id + ".webp" + V_IMG;
@@ -208,10 +208,14 @@ function descreverTiro(quem, resultado, afundou) {
    DESENHO DO MAR (tabuleiros, navios e marcas de tiro)
    ======================================================================== */
 
-const MARCA_AGUA =
-  '<svg class="marca marca-agua" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="2.5" opacity=".55"/><circle cx="20" cy="20" r="7.5" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/><circle cx="20" cy="20" r="3" fill="#fff"/></svg>';
+// Efeitos ilustrados no Google Flow: respingo, fogo, fumaça e explosão.
+const IMG_EFEITO = (nome) => "img/batalha/" + nome + ".webp" + V_IMG;
+const MARCA_AGUA = `<img class="marca marca-agua" src="${IMG_EFEITO("respingo")}" alt="" draggable="false" />`;
 const MARCA_FOGO =
-  '<svg class="marca marca-fogo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l4.2 9.6 9.9-4.7-4.3 10 10.2 3.1-10.2 3.4 4.3 9.9-9.9-4.5L20 38l-4.2-9.7-9.9 4.5 4.3-9.9L0 19.4l10.2-3.1-4.3-10 9.9 4.7z" fill="#ffb020" stroke="#a3300e" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 10c3.5 4.2 6.5 7.4 6.5 11.5a6.5 6.5 0 0 1-13 0c0-2.6 1.4-4.2 2.8-5.6.2 2 1 3.2 2.3 3.6-.4-3.2.1-6.4 1.4-9.5z" fill="#ff4b1f"/><path d="M20 17.5c1.9 2.3 3.3 4 3.3 5.9a3.3 3.3 0 0 1-6.6 0c0-1.5.8-2.5 1.6-3.2.2 1 .6 1.5 1.2 1.7-.2-1.6 0-3 .5-4.4z" fill="#fff2a8"/></svg>';
+  `<span class="marca marca-fogo"><img class="fumaca" src="${IMG_EFEITO("fumaca")}" alt="" draggable="false" />` +
+  `<img class="fogo" src="${IMG_EFEITO("fogo")}" alt="" draggable="false" /></span>`;
+const EXPLOSAO = `<img class="explosao" src="${IMG_EFEITO("explosao")}" alt="" draggable="false" />`;
+["respingo", "fogo", "fumaca", "explosao", "mar", "mar-onda"].forEach((n) => (new Image().src = IMG_EFEITO(n)));
 
 document.querySelectorAll(".marca-legenda").forEach((el) => {
   el.innerHTML = el.dataset.marca === "agua" ? MARCA_AGUA : MARCA_FOGO;
@@ -283,9 +287,13 @@ function desenharMar(elId, opcoes) {
       } else if (tiro === "acerto") {
         btn.classList.add("acerto");
         btn.innerHTML = MARCA_FOGO;
+        btn.style.setProperty("--atraso", -((r * 7 + c * 3) % 10) / 10 + "s");
       }
       if (celsAfundadas.has(key)) btn.classList.add("afundada");
-      if (opcoes.novo === key) btn.classList.add("novo");
+      if (opcoes.novo === key) {
+        btn.classList.add("novo");
+        if (tiro === "acerto") btn.insertAdjacentHTML("beforeend", EXPLOSAO);
+      }
       const podeClicar = opcoes.podeClicar && !tiro;
       btn.disabled = !podeClicar && !opcoes.aoPassar;
       if (podeClicar && opcoes.aoClicar) btn.addEventListener("click", () => opcoes.aoClicar(r, c));
