@@ -425,6 +425,9 @@ function irParaModoLocal(cpu) {
 
 function irParaModoOnline() {
   if (modoPrincipal !== "online") {
+    // cancela uma jogada do robô que estivesse agendada (som e rosto não vazam para o online)
+    partidaLocalId++;
+    clearTimeout(timerRobo);
     areaLocal.style.display = "none";
     montarSelectOponentes();
     escutarConvites(JOGO, renderizarConvites);
