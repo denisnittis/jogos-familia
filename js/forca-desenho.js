@@ -1,7 +1,7 @@
 // Desenho da Forca: cenário fixo e um personagem inteiro (imagens geradas no
 // Google Flow, em img/forca/) que, a cada erro,
 // fica bravo e dá um passo em direção à forca. No último erro ele é
-// enforcado (em estilo de desenho animado). A cada acerto ele comemora.
+// enforcado (em estilo de desenho animado: a corda some atrás da cabeça). A cada acerto ele comemora.
 
 const MAX_ERROS = 6;
 
@@ -14,7 +14,7 @@ const POSICOES_HEROI = [
   [86, 183],
   [106, 182],
   [130, 172],
-  [157, 137],
+  [161, 144],
 ];
 
 const CORACAO =
@@ -44,18 +44,17 @@ const CENARIO_FORCA =
   '<g class="fc-corda"><path d="M156 27V88"/><path class="trama" d="M156 27V88"/><rect x="151" y="24" width="10" height="7" rx="2"/>' +
   '<ellipse class="laco" cx="156" cy="94" rx="7" ry="6"/></g>';
 
-// O personagem (ilustrado no Google Flow) tem uma imagem para cada pose,
+// O personagem, um pirata (ilustrado no Google Flow), tem uma imagem para cada pose,
 // com os pés na origem (0,0). O CSS mostra a pose certa conforme a situação.
 const HEROI_FORCA =
   '<g class="heroi-corpo">' +
   '<ellipse class="sombra" cx="0" cy="0" rx="17" ry="3.6"/>' +
-  '<image class="pose p-normal" href="img/forca/normal.webp" x="-19.9" y="-86.8" width="40.0" height="89.1"/>' +
-  '<image class="pose p-preocupado" href="img/forca/preocupado.webp" x="-20.0" y="-86.8" width="40.0" height="89.1"/>' +
-  '<image class="pose p-assustado" href="img/forca/assustado.webp" x="-20.0" y="-86.8" width="39.8" height="89.1"/>' +
-  '<image class="pose p-feliz" href="img/forca/feliz.webp" x="-27.1" y="-86.8" width="51.7" height="89.1"/>' +
-  '<image class="pose p-bravo" href="img/forca/bravo.webp" x="-24.1" y="-86.8" width="47.7" height="89.1"/>' +
-  '<image class="pose p-tonto" href="img/forca/tonto.webp" x="-22.1" y="-86.8" width="39.2" height="89.1"/>' +
-  '<ellipse class="laco-frente" cx="-1" cy="-43" rx="7.5" ry="3.8"/>' +
+  '<image class="pose p-normal" href="img/forca/normal.webp?v=2" x="-21.0" y="-85.3" width="41.8" height="87.5"/>' +
+  '<image class="pose p-preocupado" href="img/forca/preocupado.webp?v=2" x="-20.6" y="-85.3" width="41.4" height="87.5"/>' +
+  '<image class="pose p-assustado" href="img/forca/assustado.webp?v=2" x="-20.6" y="-85.3" width="41.4" height="87.5"/>' +
+  '<image class="pose p-feliz" href="img/forca/feliz.webp?v=2" x="-26.3" y="-85.3" width="54.4" height="87.5"/>' +
+  '<image class="pose p-bravo" href="img/forca/bravo.webp?v=2" x="-24.2" y="-85.3" width="48.4" height="87.5"/>' +
+  '<image class="pose p-tonto" href="img/forca/tonto.webp?v=2" x="-25.9" y="-85.3" width="42.7" height="87.5"/>' +
   "</g>";
 
 const CONFETES =

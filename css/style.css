@@ -498,8 +498,7 @@ h1, h2, h3, h4,
 .heroi .vapor { display: none; fill: #fff; }
 
 /* qual pose aparece */
-.heroi .pose,
-.heroi .laco-frente { display: none; }
+.heroi .pose { display: none; }
 .heroi.rosto-normal .p-normal,
 .heroi.rosto-preocupado .p-preocupado,
 .heroi.rosto-assustado .p-assustado { display: inline; }
@@ -512,11 +511,9 @@ h1, h2, h3, h4,
 .heroi.reage-acerto .p-feliz,
 .heroi.ganhou .p-feliz { display: inline; }
 .heroi.reage-erro .p-bravo { display: inline; }
-.heroi.perdeu .p-tonto,
-.heroi.perdeu .laco-frente { display: inline; }
+.heroi.perdeu .p-tonto { display: inline; }
+.forca-figure.perdeu .fc-corda .laco { display: none; }
 .heroi.perdeu .sombra { display: none; }
-
-.heroi .laco-frente { fill: none; stroke: #ecd3a0; stroke-width: 3.5; }
 
 /* movimentos */
 .heroi.andando .heroi-corpo { animation: fc-anda 0.3s ease-in-out 3; }
@@ -527,7 +524,7 @@ h1, h2, h3, h4,
 .heroi.reage-erro .heroi-corpo { animation: fc-bravo 0.4s ease-in-out 2; }
 .heroi.reage-erro .vapor { animation: fc-vapor 0.8s ease-out infinite; }
 .heroi.perdeu .heroi-corpo {
-  transform-origin: -1px -110px;
+  transform-origin: -5px -117px;
   animation: fc-balanca 2.4s ease-in-out infinite;
 }
 
