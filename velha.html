@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
 <link rel="stylesheet" href="css/style.css?v=16" />
+<link rel="stylesheet" href="css/bichos.css?v=1" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -33,12 +34,13 @@
   <div class="game-card velha-card">
     <div class="modo-select">
       <button class="btn btn-primary" id="btnModo2p">2 Jogadores</button>
-      <button class="btn btn-secondary" id="btnModoCpu">Contra o Robô</button>
+      <button class="btn btn-secondary" id="btnModoCpu">Contra a máquina</button>
       <button class="btn btn-secondary" id="btnModoOnline">Online</button>
     </div>
 
     <!-- Modos Local / CPU -->
     <div id="areaLocal">
+      <div id="escolhaBicho" style="display: none"></div>
       <div class="velha-nivel" id="nivelCpu" style="display: none">
         <button type="button" data-nivel="facil">Fácil</button>
         <button type="button" data-nivel="medio">Médio</button>
@@ -119,7 +121,8 @@
 <script src="js/auth.js?v=2"></script>
 <script src="js/online.js?v=2"></script>
 <script src="js/sons.js?v=1"></script>
-<script src="js/velha.js?v=5"></script>
+<script src="js/bichos.js?v=1"></script>
+<script src="js/velha.js?v=6"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>

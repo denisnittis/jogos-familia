@@ -356,7 +356,12 @@ const ICONE_ANCORA =
   '<svg class="naval-emblema" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="12.5" r="3.5"/><path d="M24 16v21M17 21h14M11.5 27.5c1 6 6.2 9.5 12.5 9.5s11.5-3.5 12.5-9.5"/><path d="M9 30l2.5-3 3 2.5M39 30l-2.5-3-3 2.5"/></g></svg>';
 
 const EXPRESSOES_ALMIRANTE = ["neutro", "pensando", "feliz", "bravo", "assustado", "triste"];
-EXPRESSOES_ALMIRANTE.forEach((e) => (new Image().src = "img/batalha/almirante-" + e + ".webp" + V_IMG));
+// o almirante deu lugar às bichas do Denis; "assustado" vira "surpreso"
+const POSE_BICHO_BATALHA = { assustado: "surpreso" };
+function imgAdversaria(expr) {
+  return imgBicho(bichoEscolhido(), POSE_BICHO_BATALHA[expr] || expr);
+}
+preCarregarBicho(bichoEscolhido());
 
 function htmlPips(restantes, total) {
   let s = "";
@@ -372,7 +377,7 @@ function htmlCardDuelo(lado) {
   if (lado.avatar === "almirante") classes.push("com-almirante");
   const avatar =
     lado.avatar === "almirante"
-      ? `<img class="almirante" id="imgAlmirante" src="img/batalha/almirante-${exprAlmirante}.webp${V_IMG}" alt="Almirante" />`
+      ? `<img class="almirante" id="imgAlmirante" src="${imgAdversaria(exprAlmirante)}" alt="${nomeBicho()}" />`
       : `<span class="naval-emblema-wrap ${lado.avatar}">${ICONE_ANCORA}</span>`;
   return (
     `<div class="${classes.join(" ")}"><div class="duelo-avatar">${avatar}</div>` +
@@ -402,20 +407,45 @@ function escaparHtml(texto) {
 let exprAlmirante = "neutro";
 let timerAlmirante = null;
 
-const FALAS = {
-  inicio: ["Prepare-se, marujo! Minha frota é invencível!", "Às armas! Que vença o melhor capitão!"],
-  voceErrou: ["Errou, marujo! Hahaha!", "Só acertou os peixes!", "Água! Minha frota está bem escondida."],
-  voceAcertou: ["Arrgh! Bem no meu casco!", "Ei! Isso doeu!", "Sorte de principiante!"],
-  voceAfundou: ["Nãããão! Meu {navio}!", "Homem ao mar! Lá se foi meu {navio}!"],
-  eleAcertou: ["Fogo! Acertei em cheio!", "Hahaha! Na mosca!", "Bum! Sente o poder da marinha!"],
-  eleAfundou: ["Afundei seu {navio}! Hahaha!", "Lá vai seu {navio} pro fundo do mar!"],
-  eleErrou: ["Hmm... só água.", "Errei? Impossível! O vento mudou."],
-  voceVenceu: ["Você venceu... Estou ensopado!", "Minha frota inteira no fundo do mar..."],
-  eleVenceu: ["Vitória da marinha! Hahaha!", "Toda a sua frota afundou! Ganhei!"],
+// Falas de cada adversária. {navio} vira o nome do navio.
+const FALAS_BICHOS = {
+  agnes: {
+    inicio: ["Au au! Capitã Agnes no comando!", "Minha frota é guardada com muito latido!"],
+    voceErrou: ["Errou! Só molhou meu rabo!", "Au! Água pura!", "Hahaha, farejei que você ia errar!"],
+    voceAcertou: ["Ai! Bem no meu barco!", "Grrr... isso doeu!", "Au! Sorte sua!"],
+    voceAfundou: ["Auuuu! Meu {navio}!", "Lá se foi meu {navio}... quero colo!"],
+    eleAcertou: ["Au au! Acertei!", "Bum! Farejei seu navio!", "Pega! Na mosca!"],
+    eleAfundou: ["Afundei seu {navio}! Cadê meu biscoito?", "Seu {navio} foi pro fundo, au au!"],
+    eleErrou: ["Hmm... só água.", "Errei? Foi culpa do passarinho!"],
+    voceVenceu: ["Você venceu... tô toda molhada!", "Minha frota afundou. Me dá um carinho?"],
+    eleVenceu: ["Vitória da Agnes! Au au au!", "Ganhei! Mereço um petisco!"],
+  },
+  cicera: {
+    inicio: ["Miau. Vamos acabar logo com isso.", "Minha frota é tão elegante quanto eu."],
+    voceErrou: ["Errou. Previsível.", "Água. Eu sabia.", "Hmpf. Tente de novo, humano."],
+    voceAcertou: ["Isso foi... sorte.", "Grrr. Não gostei.", "Hmpf. Acertou."],
+    voceAfundou: ["Meu {navio}? Que deselegante.", "Afundou meu {navio}. Vou fingir que não vi."],
+    eleAcertou: ["Calculado.", "Miau. Bem no alvo.", "Como eu planejei."],
+    eleAfundou: ["Seu {navio} afundou. Óbvio.", "Adeus, {navio}. Miau."],
+    eleErrou: ["Errei de propósito.", "Hmpf. A água estava no caminho."],
+    voceVenceu: ["Você venceu. Não conte pra ninguém.", "Hmpf. Vou tirar um cochilo."],
+    eleVenceu: ["Venci. Podem aplaudir.", "Gatos sempre vencem. Miau."],
+  },
+  pitty: {
+    inicio: ["Au! Sou pequena, mas minha frota é grande!", "Pronta pra batalha! Já arrumei a presilha!"],
+    voceErrou: ["Errou! Hihi!", "Só acertou os peixinhos!", "Au au! Água!"],
+    voceAcertou: ["Ai! Meu barquinho!", "Ei! Isso não vale!", "Buá, acertou!"],
+    voceAfundou: ["Nãããão! Meu {navio}!", "Meu {navio} afundou... faz carinho?"],
+    eleAcertou: ["Acertei! Au au au!", "Hihi! Na mosca!", "Bum! Viu como eu sou esperta?"],
+    eleAfundou: ["Afundei seu {navio}! Hihi!", "Tchau, {navio}!"],
+    eleErrou: ["Ops, só água.", "Errei... foi o vento!"],
+    voceVenceu: ["Você venceu... me dá um biscoito pra consolar?", "Minha frota toda afundou, buá!"],
+    eleVenceu: ["Ganhei! Quem é a mais esperta?", "Vitória da Pitty! Au au!"],
+  },
 };
 
 function falaAleatoria(tipo, navioId) {
-  const lista = FALAS[tipo];
+  const lista = FALAS_BICHOS[bichoEscolhido()][tipo];
   return lista[Math.floor(Math.random() * lista.length)].replace("{navio}", navioId ? nomeNavio(navioId) : "navio");
 }
 
@@ -423,7 +453,7 @@ function almirante(expressao, fala, duracaoMs) {
   exprAlmirante = expressao;
   const img = document.getElementById("imgAlmirante");
   if (img) {
-    img.src = "img/batalha/almirante-" + expressao + ".webp" + V_IMG;
+    img.src = imgAdversaria(expressao);
     img.classList.remove("reage");
     void img.offsetWidth;
     if (expressao !== "neutro") img.classList.add("reage");
@@ -669,7 +699,7 @@ function iniciarBatalhaCpu() {
   areaBatalha.style.display = "block";
   document.getElementById("btnSairSalaBatalha").style.display = "none";
   document.getElementById("btnBatalhaNova").style.display = "none";
-  document.getElementById("tituloInimigo").textContent = "Mar do Almirante";
+  document.getElementById("tituloInimigo").textContent = `Mar da ${nomeBicho()}`;
   mostrarAvisoTiro("");
 
   exprAlmirante = "neutro";
@@ -689,7 +719,7 @@ function renderizarBatalhaCpu() {
       venceu: vencedorCpu === "voce",
     },
     {
-      nome: "Almirante",
+      nome: nomeBicho(),
       avatar: "almirante",
       restantes: navios_restantes(naviosCpu, meusTirosCpu),
       vez: !fim && turnoCpu === "cpu",
@@ -713,7 +743,7 @@ function renderizarBatalhaCpu() {
 
   if (!fim) {
     const elStatus = document.getElementById("statusBatalha");
-    elStatus.textContent = turnoCpu === "voce" ? "Sua vez! Toque no mar do Almirante para atirar." : "O Almirante está mirando...";
+    elStatus.textContent = turnoCpu === "voce" ? `Sua vez! Toque no mar da ${nomeBicho()} para atirar.` : `A ${nomeBicho()} está mirando...`;
     elStatus.className = "status-msg" + (turnoCpu === "voce" ? " sua-vez" : "");
   }
 }
@@ -758,7 +788,7 @@ function jogadaCpuBatalha() {
   const afundou = idsNaviosAfundados(meusNavios, tirosDoCpu).find((id) => !antes.includes(id));
   ultimoNoMeu = key;
   const resultado = tirosDoCpu[key];
-  mostrarAvisoTiro(descreverTiro("O Almirante", resultado, afundou), tipoAviso(resultado, afundou));
+  mostrarAvisoTiro(descreverTiro(`A ${nomeBicho()}`, resultado, afundou), tipoAviso(resultado, afundou));
   somDoTiro(resultado, afundou);
 
   const totalMeu = Object.keys(meusNavios).length;
@@ -827,10 +857,10 @@ function finalizarBatalhaCpu(vencedor) {
 
   const elStatus = document.getElementById("statusBatalha");
   if (vencedor === "voce") {
-    elStatus.textContent = "🎉 Você afundou toda a frota do Almirante!";
+    elStatus.textContent = `🎉 Você afundou toda a frota da ${nomeBicho()}!`;
     elStatus.className = "status-msg win";
   } else {
-    elStatus.textContent = "O Almirante afundou sua frota!";
+    elStatus.textContent = `A ${nomeBicho()} afundou sua frota!`;
     elStatus.className = "status-msg lose";
   }
   document.getElementById("btnBatalhaNova").style.display = "inline-block";
@@ -883,6 +913,7 @@ function irParaModoCpuBatalha() {
   areaBatalha.style.display = "none";
   areaPosicionamento.style.display = "block";
   document.getElementById("falaPosicionamento").style.display = "";
+  document.getElementById("escolhaBicho").style.display = "";
   document.getElementById("painelEsperaPosicionamento").style.display = "none";
   document.getElementById("gridPosicionamento").style.pointerEvents = "auto";
 }
@@ -893,6 +924,7 @@ function irParaModoOnlineBatalha() {
   faseCpu = "posicionando";
   esconderAlmirante();
   document.getElementById("falaPosicionamento").style.display = "none";
+  document.getElementById("escolhaBicho").style.display = "none";
   if (modoBatalha !== "online") {
     areaPosicionamento.style.display = "none";
     areaBatalha.style.display = "none";
@@ -1269,3 +1301,11 @@ if (lerSalaLocal(JOGO)) {
       if (snap.exists()) irParaModoOnlineBatalha();
     });
 }
+
+// escolha da adversária (só no modo contra o computador, antes da batalha)
+function atualizarBichoPosicionamento() {
+  const mini = document.querySelector("#falaPosicionamento .almirante-mini");
+  if (mini) mini.src = imgBicho(bichoEscolhido(), "feliz");
+}
+montarEscolhaBicho(document.getElementById("escolhaBicho"), "Jogar contra", atualizarBichoPosicionamento);
+atualizarBichoPosicionamento();

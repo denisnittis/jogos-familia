@@ -17,7 +17,7 @@ const PECA_O =
   '<svg class="peca peca-o" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="25"/></svg>';
 const NOME_PECA = { X: "xis", O: "bola" };
 
-// O robô adversário (ilustrado no Google Flow) muda de cara conforme o jogo.
+// A adversária (Agnes, Cícera ou Pitty, desenhadas no Google Flow) muda de cara conforme o jogo.
 const EXPRESSOES_ROBO = ["neutro", "pensando", "feliz", "triste", "surpreso", "bravo"];
 let timerRobo = null;
 function rostoRobo(expressao, duracaoMs) {
@@ -25,18 +25,18 @@ function rostoRobo(expressao, duracaoMs) {
   if (!img) return;
   const mudou = img.dataset.expr !== expressao;
   img.dataset.expr = expressao;
-  img.src = "img/velha/robo-" + expressao + ".webp?v=1";
+  img.src = imgBicho(bichoEscolhido(), expressao);
   if (mudou && expressao !== "neutro") {
     img.classList.remove("reage");
     void img.offsetWidth; // reinicia a animação
     img.classList.add("reage");
   }
-  img.alt = "Robô " + expressao;
+  img.alt = nomeBicho() + " " + expressao;
   clearTimeout(timerRobo);
   if (duracaoMs) timerRobo = setTimeout(() => rostoRobo(jogadorAtual === "O" && !fimDeJogoLocal ? "pensando" : "neutro"), duracaoMs);
 }
 // pré-carrega as caras para não piscar na troca
-EXPRESSOES_ROBO.forEach((e) => (new Image().src = "img/velha/robo-" + e + ".webp?v=1"));
+preCarregarBicho(bichoEscolhido());
 
 const som = criarSons("velha-som", "btnSom");
 function somPeca(valor) {
@@ -308,7 +308,7 @@ function finalizarLocal(resultado) {
     placarLocal[resultado]++;
     if (modoCpu) {
       const voceGanhou = resultado === "X";
-      elStatus.textContent = voceGanhou ? "🎉 Você venceu o robô!" : "🤖 O robô venceu!";
+      elStatus.textContent = voceGanhou ? `🎉 Você venceu a ${nomeBicho()}!` : `🐾 A ${nomeBicho()} venceu!`;
       elStatus.className = "status-msg " + (voceGanhou ? "win" : "lose");
       som.tocar(voceGanhou ? som.comuns.vitoria : som.comuns.derrota);
       rostoRobo(voceGanhou ? "triste" : "feliz");
@@ -325,7 +325,7 @@ function atualizarStatusLocal() {
   if (fimDeJogoLocal) return;
   elStatus.className = "status-msg";
   if (modoCpu) {
-    elStatus.textContent = jogadorAtual === "X" ? "Sua vez!" : "O robô está pensando...";
+    elStatus.textContent = jogadorAtual === "X" ? "Sua vez!" : `A ${nomeBicho()} está pensando...`;
   } else {
     elStatus.textContent = `Vez do ${jogadorAtual === "X" ? "Xis" : "Bola"}`;
   }
@@ -358,11 +358,12 @@ function definirModoLocal(cpu) {
   btnModo2p.classList.toggle("btn-secondary", cpu);
   document.getElementById("nivelCpu").style.display = cpu ? "flex" : "none";
   document.getElementById("rotuloPlacarX").textContent = cpu ? "Você" : "Xis";
-  document.getElementById("rotuloPlacarO").textContent = cpu ? "Robô" : "Bola";
+  document.getElementById("rotuloPlacarO").textContent = cpu ? nomeBicho() : "Bola";
   document.getElementById("avatarX").innerHTML = htmlAvatar("X");
   document.getElementById("avatarO").innerHTML = cpu
-    ? '<img class="robo" src="img/velha/robo-neutro.webp?v=1" alt="Robô" /><span class="mini-peca">' + PECA_O + "</span>"
+    ? `<img class="robo" src="${imgBicho(bichoEscolhido(), "neutro")}" alt="${nomeBicho()}" /><span class="mini-peca">${PECA_O}</span>`
     : htmlAvatar("O");
+  document.getElementById("escolhaBicho").style.display = cpu ? "" : "none";
   document.getElementById("cardO").classList.toggle("com-robo", cpu);
   placarLocal = { X: 0, O: 0, empate: 0 };
   atualizarPlacarLocal();
@@ -384,6 +385,14 @@ function definirNivelCpu(nivel) {
   quemComecaLocal = "X";
   novaPartidaLocal();
 }
+
+// trocar de adversária no meio do placar só troca a cara e o nome
+montarEscolhaBicho(document.getElementById("escolhaBicho"), "Jogar contra", () => {
+  if (!modoCpu) return;
+  document.getElementById("rotuloPlacarO").textContent = nomeBicho();
+  rostoRobo(jogadorAtual === "O" && !fimDeJogoLocal ? "pensando" : "feliz", jogadorAtual === "O" ? 0 : 1200);
+  atualizarStatusLocal();
+});
 
 document.querySelectorAll("#nivelCpu button").forEach((b) => {
   b.classList.toggle("selecionado", b.dataset.nivel === nivelCpu);

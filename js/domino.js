@@ -1,5 +1,5 @@
 const JOGO = "domino";
-const V_IMG = "?v=2";
+const V_IMG = "?v=3";
 
 /* ========================================================================
    PERSONAGENS (só no modo contra o computador)
@@ -59,7 +59,7 @@ const PERSONAGENS = {
 const ORDEM_PERSONAGENS = ["agnes", "pitty", "cicera"];
 
 function imgPersonagem(chave, pose) {
-  return `img/domino/${PERSONAGENS[chave].img}-${pose}.webp${V_IMG}`;
+  return `img/bichos/${PERSONAGENS[chave].img}-${pose}.webp${V_IMG}`;
 }
 ORDEM_PERSONAGENS.forEach((p) => POSES.forEach((pose) => (new Image().src = imgPersonagem(p, pose))));
 

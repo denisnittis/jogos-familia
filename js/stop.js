@@ -148,13 +148,24 @@ function escaparHtml(texto) {
    ARTE (Google Flow) E SONS
    ======================================================================== */
 
-const POSES_PLACA = ["neutro", "pensando", "apressado", "gritando", "comemorando", "surpreso"];
-POSES_PLACA.forEach((p) => (new Image().src = imgPlaca(p)));
+// A placa deu lugar à bicha escolhida (Agnes, Cícera ou Pitty), que apresenta o jogo.
+const POSE_BICHO_STOP = { apressado: "surpreso", gritando: "bravo", comemorando: "feliz" };
+preCarregarBicho(bichoEscolhido());
 CATEGORIAS.forEach((c) => (new Image().src = imgIcone(c.id)));
 
 function imgPlaca(pose) {
-  return "img/stop/placa-" + pose + ".webp" + V_IMG;
+  return imgBicho(bichoEscolhido(), POSE_BICHO_STOP[pose] || pose);
 }
+
+// atualiza todas as imagens da apresentadora (cada uma guarda sua pose em data-pose)
+function atualizarApresentadora() {
+  document.querySelectorAll(".host-bicho").forEach((img) => {
+    img.src = imgPlaca(img.dataset.pose || "neutro");
+    img.alt = nomeBicho();
+  });
+}
+montarEscolhaBicho(document.getElementById("escolhaBicho"), "Quem apresenta", atualizarApresentadora);
+atualizarApresentadora();
 
 function imgIcone(id) {
   return "img/stop/icone-" + id + ".webp" + V_IMG;

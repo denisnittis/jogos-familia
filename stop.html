@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
 <link rel="stylesheet" href="css/style.css?v=16" />
+<link rel="stylesheet" href="css/bichos.css?v=1" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -34,12 +35,14 @@
     <!-- Lobby: criar sala ou entrar numa sala aberta -->
     <div id="areaLobby">
       <div class="stop-boas-vindas">
-        <img class="placa placa-grande" src="img/stop/placa-neutro.webp?v=1" alt="" />
+        <img class="placa placa-grande host-bicho" data-pose="neutro" src="img/bichos/agnes-neutro.webp?v=3" alt="" />
         <div>
           <p class="stop-balao">Bora de Stop? Crie uma sala e chame a família, ou entre numa sala aberta!</p>
           <button class="btn btn-primary btn-grande" id="btnCriarSala">Criar sala</button>
         </div>
       </div>
+
+      <div id="escolhaBicho"></div>
 
       <div class="stop-painel">
         <h4>Salas abertas</h4>
@@ -57,7 +60,7 @@
     <!-- Sala de espera -->
     <div id="areaEspera" style="display: none">
       <div class="stop-boas-vindas">
-        <img class="placa placa-grande" src="img/stop/placa-pensando.webp?v=1" alt="" />
+        <img class="placa placa-grande host-bicho" data-pose="pensando" src="img/bichos/agnes-pensando.webp?v=3" alt="" />
         <div>
           <p class="stop-balao">Sala de <b id="esperaCriador"></b>. Esperando a turma chegar...</p>
         </div>
@@ -90,7 +93,7 @@
           <span class="stop-letra-rotulo">Letra</span>
           <div class="stop-letra" id="stopLetra"></div>
         </div>
-        <img class="placa placa-media" id="placaJogo" src="img/stop/placa-neutro.webp?v=1" alt="" />
+        <img class="placa placa-media host-bicho" id="placaJogo" data-pose="neutro" src="img/bichos/agnes-neutro.webp?v=3" alt="" />
         <div class="stop-relogio" id="stopRelogio">
           <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="fundo" cx="50" cy="50" r="44"/><circle class="progresso" id="relogioProgresso" cx="50" cy="50" r="44"/></svg>
           <span class="stop-timer" id="stopTimer">2:00</span>
@@ -118,7 +121,7 @@
 
       <div class="stop-overlay" id="overlayStop" style="display: none">
         <div class="stop-overlay-conteudo">
-          <img class="placa placa-overlay" src="img/stop/placa-gritando.webp?v=1" alt="" />
+          <img class="placa placa-overlay host-bicho" data-pose="gritando" src="img/bichos/agnes-bravo.webp?v=3" alt="" />
           <div class="stop-overlay-texto">STOP!</div>
           <div class="stop-overlay-quem" id="overlayQuem"></div>
         </div>
@@ -128,7 +131,7 @@
     <!-- Contestação: revisão das respostas antes de fechar a pontuação -->
     <div id="areaContestacao" style="display: none">
       <div class="stop-painel-topo stop-painel-topo-baixo">
-        <img class="placa placa-media" src="img/stop/placa-pensando.webp?v=1" alt="" />
+        <img class="placa placa-media host-bicho" data-pose="pensando" src="img/bichos/agnes-pensando.webp?v=3" alt="" />
         <div class="stop-balao stop-balao-curto">Alguma resposta não vale? Toque em <b>Contestar</b>. Se a maioria concordar, ela não pontua.</div>
         <div class="stop-relogio stop-relogio-pequeno">
           <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="fundo" cx="50" cy="50" r="44"/><circle class="progresso" id="contestacaoProgresso" cx="50" cy="50" r="44"/></svg>
@@ -151,7 +154,7 @@
     <!-- Resultado da rodada -->
     <div id="areaResultado" style="display: none">
       <div class="stop-podio-titulo">
-        <img class="placa placa-media" src="img/stop/placa-comemorando.webp?v=1" alt="" />
+        <img class="placa placa-media host-bicho" data-pose="comemorando" src="img/bichos/agnes-feliz.webp?v=3" alt="" />
         <div>
           <span class="stop-letra-rotulo">Rodada da letra</span>
           <div class="stop-letra stop-letra-pequena" id="resultadoLetra"></div>
@@ -181,7 +184,8 @@
 <script src="js/auth.js?v=2"></script>
 <script src="js/online.js?v=2"></script>
 <script src="js/sons.js?v=1"></script>
-<script src="js/stop.js?v=4"></script>
+<script src="js/bichos.js?v=1"></script>
+<script src="js/stop.js?v=5"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>

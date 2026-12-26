@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
 <link rel="stylesheet" href="css/style.css?v=16" />
+<link rel="stylesheet" href="css/bichos.css?v=1" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -34,7 +35,7 @@
     <div class="modo-select">
       <button class="btn btn-primary" data-modo="solo">Sozinho</button>
       <button class="btn btn-secondary" data-modo="2p">2 Jogadores</button>
-      <button class="btn btn-secondary" data-modo="cpu">Contra a Coruja</button>
+      <button class="btn btn-secondary" data-modo="cpu">Contra a máquina</button>
     </div>
 
     <div class="memoria-nivel" id="nivel">
@@ -43,10 +44,12 @@
       <button type="button" data-nivel="dificil"><b>Difícil</b><small>12 pares</small></button>
     </div>
 
+    <div id="escolhaBicho"></div>
+
     <!-- Sozinho: coruja apresentadora + contadores -->
     <div class="memoria-painel" id="painelSolo">
       <div class="memoria-coruja" id="corujaSolo">
-        <img class="coruja" src="img/memoria/coruja-neutro.webp?v=1" alt="Coruja" />
+        <img class="coruja" src="img/bichos/agnes-neutro.webp?v=3" alt="" />
         <div class="memoria-balao" id="balaoSolo">Vamos lá! Ache os pares de bichinhos.</div>
       </div>
       <div class="memoria-contadores">
@@ -89,7 +92,7 @@
 <!-- Fim de jogo -->
 <div class="memoria-fim" id="fim" hidden>
   <div class="memoria-fim-caixa">
-    <img class="coruja" id="fimCoruja" src="img/memoria/coruja-comemorando.webp?v=1" alt="Coruja" />
+    <img class="coruja" id="fimCoruja" src="img/bichos/agnes-feliz.webp?v=3" alt="" />
     <h3 id="fimTitulo">Parabéns!</h3>
     <div class="memoria-estrelas" id="fimEstrelas"></div>
     <p id="fimTexto"></p>
@@ -103,7 +106,8 @@
 
 <script src="js/auth.js?v=2"></script>
 <script src="js/sons.js?v=1"></script>
-<script src="js/memoria.js?v=1"></script>
+<script src="js/bichos.js?v=1"></script>
+<script src="js/memoria.js?v=2"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>
