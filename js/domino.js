@@ -1,5 +1,5 @@
 const JOGO = "domino";
-const V_IMG = "?v=1";
+const V_IMG = "?v=3";
 
 /* ========================================================================
    PERSONAGENS (só no modo contra o computador)
@@ -7,62 +7,59 @@ const V_IMG = "?v=1";
 
 const POSES = ["neutro", "pensando", "feliz", "bravo", "surpreso", "triste"];
 const PERSONAGENS = {
-  vo: {
-    nome: "Vô Tonico",
-    curto: "Vô Tonico",
-    img: "vo",
-    descricao: "Rei do dominó da praça",
+  agnes: {
+    nome: "Agnes",
+    img: "agnes",
+    descricao: "Pastora alemã animada e protetora",
     falas: {
-      jogou: ["Toma essa!", "Essa eu guardei pra você.", "Na minha época era assim que se jogava!", "Pode ir pensando..."],
-      carroca: ["Carroça na mesa!", "Olha a carroça, minha gente!"],
-      comprou: ["Hum, vou ter que comprar...", "O monte sempre ajuda."],
-      passou: ["Passo! Toc, toc.", "Tô sem, passo."],
-      bateu: ["Bati! Aprendeu com o mestre?", "Bati, meu filho!"],
-      laelo: ["Lá e lô! Isso é experiência!"],
-      perdeu: ["Ah, deixei você ganhar essa.", "Sorte de principiante!"],
-      parceiroBateu: ["Isso, parceiro!", "Essa dupla é imbatível!"],
-      inicio: ["Embaralha direito, hein!", "Vamos ver quem manda aqui."],
+      jogou: ["Au! Toma essa!", "Essa peça eu farejei de longe!", "Abana o rabo quem tá ganhando!", "Au au! Sua vez!"],
+      carroca: ["Carroça! Au au au!", "Olha o osso... digo, a carroça!"],
+      comprou: ["Vou cavar o monte atrás de uma boa!", "Hum, deixa eu farejar o monte..."],
+      passou: ["Passo... toc, toc com a patinha.", "Au... não tenho."],
+      bateu: ["BATI! Cadê meu biscoito?", "Bati! Au au au au!"],
+      laelo: ["Lá e lô! Mereço um petisco!"],
+      perdeu: ["Ah, eu tava distraída com um passarinho.", "Tudo bem, ainda te amo!"],
+      parceiroBateu: ["Boa, parceiro! Lambeijo!", "Essa dupla é de raça!"],
+      inicio: ["Au au! Bora jogar!", "Tô de bandana nova pra dar sorte!"],
     },
   },
-  tio: {
-    nome: "Tio Bento",
-    curto: "Tio Bento",
-    img: "tio",
-    descricao: "Conta piada e não perde uma",
+  cicera: {
+    nome: "Cícera",
+    img: "cicera",
+    descricao: "Gata séria, elegante e calculista",
     falas: {
-      jogou: ["Vai, vai, vai!", "Essa foi de leve.", "Tá ficando quente aqui!", "Hehe, olha essa."],
-      carroca: ["Carroção! Abre caminho!", "Carroça, gente! Carroça!"],
-      comprou: ["Ô monte, me dá uma boa!", "Comprando... sem pressa."],
-      passou: ["Passo, mas volto forte!", "Toc, toc. Passei."],
-      bateu: ["BATI! Cadê a festa?", "Bati e tô rindo à toa!"],
-      laelo: ["Lá e lô! Faz o L de lindo!"],
-      perdeu: ["Ah não! Revanche!", "Perdi, mas foi por pouco."],
-      parceiroBateu: ["Boa, parceiro! Toca aqui!", "Essa é a nossa dupla!"],
-      inicio: ["Bora jogar, família!", "Hoje eu tô com sorte!"],
+      jogou: ["Miau. Previsível.", "Calculado.", "Eu já sabia que você ia fazer isso.", "Hum. Sua vez, humano."],
+      carroca: ["Uma carroça. Com classe.", "Carroça na mesa. Miau."],
+      comprou: ["Vou pegar mais uma. Sem pressa.", "O monte me serve, como todos."],
+      passou: ["Passo. Não estou com vontade.", "Toc, toc. Hmpf."],
+      bateu: ["Bati. Podem aplaudir.", "Bati. Óbvio."],
+      laelo: ["Lá e lô. Gatos sempre caem de pé."],
+      perdeu: ["Deixei você ganhar. Por pena.", "Hmpf. Vou tirar um cochilo."],
+      parceiroBateu: ["Aceitável, parceiro.", "Muito bem. Pode me fazer carinho."],
+      inicio: ["Miau. Vamos acabar logo com isso.", "Espero que vocês saibam jogar."],
     },
   },
-  vovo: {
-    nome: "Vó Zica",
-    curto: "Vó Zica",
-    img: "vovo",
-    descricao: "Calma, esperta e fatal",
+  pitty: {
+    nome: "Pitty",
+    img: "pitty",
+    descricao: "Yorkshire pequenininha e esperta",
     falas: {
-      jogou: ["Pronto, querido.", "Hum, essa aqui.", "Devagar se vai longe.", "Achou que eu não tinha?"],
-      carroca: ["Uma carrocinha pra você.", "Lá vai a carroça!"],
-      comprou: ["Vou pegar mais uma, com licença.", "Comprando, comprando..."],
-      passou: ["Passo, meu bem.", "Toc, toc. Não tenho."],
-      bateu: ["Bati! A vovó ainda sabe das coisas.", "Bati, docinho!"],
-      laelo: ["Lá e lô! Vovó é vovó!"],
-      perdeu: ["Ai, ai... na próxima é minha.", "Muito bem, você joga direitinho."],
-      parceiroBateu: ["Que orgulho, parceiro!", "Eu sabia que você ia bater!"],
-      inicio: ["Vamos jogar com calma.", "Quero ver se vocês aguentam a vovó."],
+      jogou: ["Au! Sou pequena, mas jogo grande!", "Hihi, olha essa!", "Essa foi caprichada!", "Au au! Fofura e estratégia!"],
+      carroca: ["Carroça! Combina com a minha presilha!", "Olha a carroça, gente!"],
+      comprou: ["Me dá uma peça boa, monte, por favorzinho!", "Comprando... com essa carinha, né?"],
+      passou: ["Passo... faz carinho em mim?", "Toc, toc! Não tenho."],
+      bateu: ["BATI! Au au au!", "Bati! Quem é a mais esperta da casa?"],
+      laelo: ["Lá e lô! Pequenininha e poderosa!"],
+      perdeu: ["Não valeu, eu tava sem minha presilha da sorte!", "Ah, me dá um biscoito pra consolar?"],
+      parceiroBateu: ["Isso, parceiro! Pula comigo!", "Somos os melhores!"],
+      inicio: ["Au au! Vamos jogar?", "Tô pronta! Já arrumei a presilha!"],
     },
   },
 };
-const ORDEM_PERSONAGENS = ["vo", "tio", "vovo"];
+const ORDEM_PERSONAGENS = ["agnes", "pitty", "cicera"];
 
 function imgPersonagem(chave, pose) {
-  return `img/domino/${PERSONAGENS[chave].img}-${pose}.webp${V_IMG}`;
+  return `img/bichos/${PERSONAGENS[chave].img}-${pose}.webp${V_IMG}`;
 }
 ORDEM_PERSONAGENS.forEach((p) => POSES.forEach((pose) => (new Image().src = imgPersonagem(p, pose))));
 
@@ -176,7 +173,7 @@ let timerFim = null;
 let timerToast = null;
 const timersFala = {};
 const timersPose = {};
-let convidados = ["vo"]; // personagens escolhidos para a mesa
+let convidados = ["agnes"]; // personagens escolhidos para a mesa
 let salaAtual = null; // online: { id }
 let salaInfo = null;
 
@@ -691,6 +688,8 @@ function desenharStatus() {
 function falar(lugar, texto, ms) {
   const b = el("fala-" + lugar);
   if (!b || !texto) return;
+  // um balão por vez, para não encavalar no celular
+  document.querySelectorAll(".dm-fala.mostrar").forEach((o) => o !== b && o.classList.remove("mostrar"));
   b.textContent = texto;
   b.classList.remove("mostrar");
   void b.offsetWidth;

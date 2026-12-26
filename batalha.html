@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
 <link rel="stylesheet" href="css/style.css?v=16" />
+<link rel="stylesheet" href="css/bichos.css?v=1" />
 <script>
   if (!localStorage.getItem("ff_user")) {
     window.location.href = "index.html";
@@ -32,7 +33,7 @@
 
   <div class="game-card naval-card">
     <div class="modo-jogo-select">
-      <button class="btn btn-primary" id="btnModoCpuBatalha">Contra o Almirante</button>
+      <button class="btn btn-primary" id="btnModoCpuBatalha">Contra a máquina</button>
       <button class="btn btn-secondary" id="btnModoOnlineBatalha">Online (1 x 1)</button>
     </div>
 
@@ -60,8 +61,9 @@
     <!-- Posicionamento dos navios -->
     <div id="areaPosicionamento" style="display: none">
       <p class="sala-status" id="painelEsperaPosicionamento" style="display: none"></p>
+      <div id="escolhaBicho"></div>
       <div class="naval-fala-linha" id="falaPosicionamento">
-        <img class="almirante-mini" src="img/batalha/almirante-neutro.webp?v=3" alt="" />
+        <img class="almirante-mini" src="img/bichos/agnes-feliz.webp?v=3" alt="" />
         <p class="naval-balao">Posicione sua frota, marujo! Escolha um navio e toque no mar.</p>
       </div>
       <p class="naval-dica" id="dicaPosicionamento">Escolha um navio e toque no mar onde ele deve começar.</p>
@@ -132,7 +134,8 @@
 <script src="js/auth.js?v=2"></script>
 <script src="js/online.js?v=2"></script>
 <script src="js/sons.js?v=1"></script>
-<script src="js/batalha.js?v=5"></script>
+<script src="js/bichos.js?v=1"></script>
+<script src="js/batalha.js?v=6"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>

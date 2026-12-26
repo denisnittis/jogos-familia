@@ -1,0 +1,62 @@
+/* escolha da Agnes, da Cícera ou da Pitty (vale para todos os jogos) */
+.bicho-escolha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px auto 12px;
+}
+.bicho-escolha-titulo {
+  width: 100%;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7aa6;
+}
+.bicho-opcao {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px 4px 4px;
+  border: 2.5px solid #e3e9f7;
+  border-radius: 99px;
+  background: #f5f8ff;
+  cursor: pointer;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1rem;
+  color: #2a3558;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.bicho-opcao:hover {
+  transform: translateY(-2px);
+}
+.bicho-opcao img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: #fff;
+}
+.bicho-opcao b {
+  font-weight: 600;
+}
+.bicho-opcao.ativo {
+  border-color: #ffb020;
+  background: #fff6db;
+  color: #6b4a00;
+  box-shadow: 0 4px 10px -6px rgba(200, 130, 0, 0.8);
+}
+@media (max-width: 480px) {
+  .bicho-opcao {
+    padding-right: 10px;
+    font-size: 0.9rem;
+  }
+  .bicho-opcao img {
+    width: 34px;
+    height: 34px;
+  }
+}

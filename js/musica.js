@@ -94,13 +94,23 @@ function categoria(id) {
    ======================================================================== */
 
 const POSES = ["neutro", "ouvindo", "comemorando", "surpreso", "triste", "pensando"];
+// O disco deu lugar à bicha escolhida (Agnes, Cícera ou Pitty), que apresenta o jogo.
+const POSE_BICHO_MUSICA = { ouvindo: "pensando", comemorando: "feliz" };
 function imgDisco(p) {
-  return "img/musica/disco-" + p + ".webp" + V_IMG;
+  return imgBicho(bichoEscolhido(), POSE_BICHO_MUSICA[p] || p);
+}
+function atualizarApresentadora() {
+  document.querySelectorAll(".host-bicho").forEach((img) => {
+    img.src = imgDisco(img.dataset.pose || "neutro");
+    img.alt = nomeBicho();
+  });
 }
 function imgIcone(id) {
   return "img/musica/icone-" + id + ".webp" + V_IMG;
 }
-POSES.forEach((p) => (new Image().src = imgDisco(p)));
+preCarregarBicho(bichoEscolhido());
+montarEscolhaBicho($("escolhaBicho"), "Quem apresenta", atualizarApresentadora);
+atualizarApresentadora();
 
 function poseDisco(pose) {
   const img = $("discoJogo");

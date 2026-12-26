@@ -29,8 +29,11 @@ const NIVEIS = {
 
 const V_IMG = "?v=1";
 const imgAnimal = (id) => "img/memoria/animal-" + id + ".webp" + V_IMG;
-const POSES_CORUJA = ["neutro", "pensando", "feliz", "surpresa", "triste", "comemorando"];
-POSES_CORUJA.forEach((p) => (new Image().src = "img/memoria/coruja-" + p + ".webp" + V_IMG));
+// a coruja deu lugar à bicha escolhida (Agnes, Cícera ou Pitty); as poses
+// antigas são traduzidas para as poses delas
+const POSE_BICHO_MEMORIA = { surpresa: "surpreso", comemorando: "feliz" };
+const imgCoruja = (pose) => imgBicho(bichoEscolhido(), POSE_BICHO_MEMORIA[pose] || pose);
+preCarregarBicho(bichoEscolhido());
 ANIMAIS.forEach((a) => (new Image().src = imgAnimal(a.id)));
 new Image().src = "img/memoria/verso.webp" + V_IMG;
 
@@ -99,7 +102,7 @@ const FALAS = {
   combo: ["Que sequência!", "Ninguém te segura!", "Uau, de novo!"],
   erro: ["Quase! Guarde essas duas.", "Ops, não foi dessa vez.", "Hmm, lembra onde estavam?"],
   corujaJoga: ["Deixa eu pensar...", "Hmm, minha vez!", "Onde estava mesmo?"],
-  corujaAcerta: ["Rá! Achei!", "Eu lembrava dessa!", "Hu-hu! Mais um pra mim!"],
+  corujaAcerta: ["Rá! Achei!", "Eu lembrava dessa!", "Mais um pra mim!"],
   corujaErra: ["Ah, errei!", "Puxa, esqueci...", "Essa não!"],
 };
 const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
@@ -109,7 +112,8 @@ function coruja(pose, fala, duracaoMs) {
   document.querySelectorAll(".coruja-ativa").forEach((img) => {
     const mudou = img.dataset.pose !== pose;
     img.dataset.pose = pose;
-    img.src = "img/memoria/coruja-" + pose + ".webp" + V_IMG;
+    img.src = imgCoruja(pose);
+    img.alt = nomeBicho();
     if (mudou && pose !== "neutro") {
       img.classList.remove("reage");
       void img.offsetWidth;
@@ -162,7 +166,7 @@ function nomeJogador(i) {
     const u = getUser() || "Você";
     return u.charAt(0).toUpperCase() + u.slice(1);
   }
-  return modo === "cpu" ? "Coruja" : "Jogador 2";
+  return modo === "cpu" ? nomeBicho() : "Jogador 2";
 }
 
 /* ========================================================================
@@ -218,13 +222,16 @@ function novaPartida() {
   $("corujaSolo").querySelector(".coruja").classList.toggle("coruja-ativa", solo);
   const av2 = $("avatar2");
   if (modo === "cpu") {
-    av2.innerHTML = '<img class="coruja coruja-ativa" src="img/memoria/coruja-neutro.webp' + V_IMG + '" alt="Coruja" />';
+    av2.innerHTML = '<img class="coruja coruja-ativa" src="' + imgCoruja("neutro") + '" alt="' + nomeBicho() + '" />';
     $("card2").classList.add("com-coruja");
   } else {
     av2.innerHTML = '<span class="memoria-ficha ficha-2">2</span>';
     $("card2").classList.remove("com-coruja");
   }
   $("fimCoruja").classList.remove("coruja-ativa");
+  $("escolhaBicho").style.display = modo === "2p" ? "none" : "";
+  const tituloBicho = $("escolhaBicho").querySelector(".bicho-escolha-titulo");
+  if (tituloBicho) tituloBicho.textContent = modo === "cpu" ? "Jogar contra" : "Quem te acompanha";
 
   atualizarPainel();
   coruja("neutro", sortear(FALAS.inicio));
@@ -376,7 +383,7 @@ function lembrar(i) {
 function jogadaCoruja() {
   if (acabou || vez !== 1) return;
   coruja("pensando");
-  status("A Coruja está pensando...");
+  status("A " + nomeBicho() + " está pensando...");
   const livres = cartas.map((c, i) => i).filter((i) => !cartas[i].achada && !cartas[i].virada);
   const esquecer = (i) => memoria.has(i) && !cartas[i].achada;
 
@@ -450,7 +457,7 @@ function fimDeJogo() {
       texto = Math.max(p1, p2) + " pares contra " + Math.min(p1, p2) + ".";
       estrelas = 3;
       if (modo === "cpu" && g === 1) {
-        titulo = "A Coruja venceu!";
+        titulo = "A " + nomeBicho() + " venceu!";
         texto += " Quer a revanche?";
         pose = "comemorando";
         venceu = false;
@@ -465,7 +472,8 @@ function fimDeJogo() {
   status(titulo);
   $("fimTitulo").textContent = titulo;
   $("fimTexto").textContent = texto;
-  $("fimCoruja").src = "img/memoria/coruja-" + pose + ".webp" + V_IMG;
+  $("fimCoruja").src = imgCoruja(pose);
+  $("fimCoruja").alt = nomeBicho();
   const est = $("fimEstrelas");
   est.innerHTML = "";
   est.style.display = estrelas ? "" : "none";
@@ -560,4 +568,5 @@ $("btnFechar").addEventListener("click", () => {
   pararConfete();
 });
 
+montarEscolhaBicho($("escolhaBicho"), "Quem te acompanha", () => novaPartida());
 novaPartida();
