@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Qual é a Música? - Jogos da Família</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#1247c4" />
+<link rel="icon" href="icones/icone-192.png" />
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="Jogos" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
+<link rel="stylesheet" href="css/style.css?v=15" />
+<link rel="stylesheet" href="css/musica.css?v=1" />
+<script>
+  if (!localStorage.getItem("ff_user")) {
+    window.location.href = "index.html";
+  }
+</script>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="top-bar">
+    <h2><span class="titulo-icone icone-musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Qual é a Música?</h2>
+    <div class="actions">
+      <button class="btn btn-secondary btn-som" id="btnSom" type="button" title="Desligar som"></button>
+      <a class="btn btn-secondary" href="home.html">← Menu</a>
+      <button class="btn btn-danger" id="btnSair">Sair</button>
+    </div>
+  </div>
+
+  <div class="game-card stop-card mu-card">
+    <!-- Lobby -->
+    <div id="areaLobby">
+      <div class="stop-boas-vindas">
+        <img class="mu-disco mu-disco-grande" src="img/musica/disco-neutro.webp?v=1" alt="" />
+        <div>
+          <p class="stop-balao">Toca um trechinho e quem acertar a música primeiro ganha mais pontos! Crie uma sala e chame a família.</p>
+          <div class="mu-botoes-lobby">
+            <button class="btn btn-primary btn-grande" id="btnCriarSala">Criar sala</button>
+            <button class="btn btn-secondary" id="btnTreinar">Treinar sozinho</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop-painel">
+        <h4>Salas abertas</h4>
+        <div class="stop-lista-salas" id="listaSalas">
+          <p class="stop-sala-vazia">Nenhuma sala aberta no momento.</p>
+        </div>
+      </div>
+
+      <details class="stop-regras mu-regras">
+        <summary>Como se joga</summary>
+        <p>Quem cria a sala escolhe o tipo de música. Cada música toca por até 20 segundos e aparecem 4 opções. Cada um responde uma vez: o primeiro a acertar ganha <b>10 pontos</b>, o segundo <b>7</b>, o terceiro <b>5</b> e os outros que acertarem <b>3</b>. Errou, zero. Quem tiver mais pontos no fim leva o troféu!</p>
+        <p>Se estiverem todos no mesmo lugar, dá para tocar a música só no celular de quem criou a sala.</p>
+      </details>
+    </div>
+
+    <!-- Sala de espera / configuração -->
+    <div id="areaEspera" style="display: none">
+      <div class="stop-boas-vindas mu-espera-topo">
+        <img class="mu-disco mu-disco-media" src="img/musica/disco-pensando.webp?v=1" alt="" />
+        <div>
+          <p class="stop-balao" id="esperaBalao">Sala de <b id="esperaCriador"></b>. Esperando a turma chegar...</p>
+        </div>
+      </div>
+      <div class="stop-jogadores-espera" id="esperaJogadores"></div>
+
+      <h4 class="mu-subtitulo">Qual tipo de música?</h4>
+      <div class="mu-categorias" id="gradeCategorias"></div>
+
+      <div class="mu-opcoes-linha">
+        <div class="stop-config">
+          <span class="stop-config-rotulo">Músicas</span>
+          <div class="stop-chips" id="chipsQtd">
+            <button type="button" class="stop-chip" data-qtd="5">5</button>
+            <button type="button" class="stop-chip" data-qtd="10">10</button>
+            <button type="button" class="stop-chip" data-qtd="15">15</button>
+          </div>
+        </div>
+        <div class="stop-config" id="configSom">
+          <span class="stop-config-rotulo">Onde toca</span>
+          <div class="stop-chips" id="chipsSom">
+            <button type="button" class="stop-chip" data-som="todos">Em todos</button>
+            <button type="button" class="stop-chip" data-som="criador">Só no do criador</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop-botoes">
+        <button class="btn btn-primary btn-grande" id="btnComecar">Começar!</button>
+      </div>
+      <p class="stop-aviso" id="avisoEspera" style="display: none"></p>
+      <div class="stop-botoes stop-botoes-pequenos">
+        <button class="btn btn-secondary" id="btnSairSalaEspera">Sair da sala</button>
+        <button class="btn btn-danger" id="btnCancelarSalaEspera" style="display: none">Cancelar sala</button>
+      </div>
+    </div>
+
+    <!-- Partida -->
+    <div id="areaJogo" style="display: none">
+      <div class="mu-topo-jogo">
+        <div class="mu-cat-badge" id="catBadge"></div>
+        <div class="mu-contador" id="contadorMusica"></div>
+        <div class="stop-relogio stop-relogio-pequeno mu-relogio" id="relogio">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="fundo" cx="50" cy="50" r="44"/><circle class="progresso" id="relogioProgresso" cx="50" cy="50" r="44"/></svg>
+          <span class="stop-timer" id="relogioTexto">20</span>
+        </div>
+      </div>
+
+      <div class="mu-palco" id="palco">
+        <div class="mu-luzes" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="mu-vinil-wrap">
+          <div class="mu-vinil" id="vinil">
+            <div class="mu-vinil-rotulo" id="vinilRotulo"><span>?</span></div>
+          </div>
+          <div class="mu-equalizador" id="equalizador" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <img class="mu-disco mu-disco-palco" id="discoJogo" src="img/musica/disco-neutro.webp?v=1" alt="" />
+
+        <div class="mu-contagem" id="contagem" style="display: none"></div>
+
+        <div class="mu-revelacao" id="revelacao" style="display: none">
+          <img class="mu-capa" id="revCapa" alt="" />
+          <div class="mu-rev-texto">
+            <span class="mu-rev-rotulo">Era...</span>
+            <b id="revTitulo"></b>
+            <span id="revArtista"></span>
+            <a class="mu-deezer" id="revLink" target="_blank" rel="noopener">Ouvir no Deezer</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mu-respostas" id="respostas"></div>
+      <p class="mu-status" id="statusJogo"></p>
+
+      <div class="mu-jogadores" id="faixaJogadores"></div>
+
+      <button type="button" class="btn btn-primary mu-tocar" id="btnTocarAqui" style="display: none">Toque aqui para ouvir</button>
+
+      <div class="stop-botoes stop-botoes-pequenos">
+        <button class="btn btn-secondary" id="btnSairJogo">Sair</button>
+      </div>
+    </div>
+
+    <!-- Fim de partida -->
+    <div id="areaFim" style="display: none">
+      <div class="stop-podio-titulo">
+        <img class="mu-disco mu-disco-media" src="img/musica/disco-comemorando.webp?v=1" alt="" />
+        <div>
+          <img class="mu-trofeu" src="img/musica/icone-trofeu.webp?v=1" alt="" />
+          <span class="mu-fim-titulo" id="fimTitulo">Fim de jogo!</span>
+        </div>
+      </div>
+
+      <div class="stop-podio" id="placarFinal"></div>
+
+      <h4 class="mu-subtitulo">As músicas desta partida</h4>
+      <div class="mu-lista-tocadas" id="listaTocadas"></div>
+
+      <div class="stop-botoes">
+        <button class="btn btn-primary btn-grande" id="btnJogarDeNovo">Jogar de novo</button>
+      </div>
+      <p class="stop-aviso" id="avisoFim" style="display: none">Esperando quem criou a sala começar outra partida...</p>
+      <div class="stop-botoes stop-botoes-pequenos">
+        <button class="btn btn-secondary" id="btnSairFim">Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="mu-creditos">Trechos de 30 segundos fornecidos pelo <a href="https://www.deezer.com/" target="_blank" rel="noopener">Deezer</a>.</p>
+</div>
+
+<audio id="player" preload="auto" playsinline></audio>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js?v=2"></script>
+<script src="js/firebase-init.js?v=2"></script>
+<script src="js/auth.js?v=2"></script>
+<script src="js/online.js?v=2"></script>
+<script src="js/sons.js?v=1"></script>
+<script src="js/musica-lista.js?v=1"></script>
+<script src="js/musica.js?v=1"></script>
+<script>
+  document.getElementById("btnSair").addEventListener("click", logout);
+</script>
+</body>
+</html>
