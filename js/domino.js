@@ -1,5 +1,5 @@
 const JOGO = "domino";
-const V_IMG = "?v=1";
+const V_IMG = "?v=2";
 
 /* ========================================================================
    PERSONAGENS (só no modo contra o computador)
@@ -688,6 +688,8 @@ function desenharStatus() {
 function falar(lugar, texto, ms) {
   const b = el("fala-" + lugar);
   if (!b || !texto) return;
+  // um balão por vez, para não encavalar no celular
+  document.querySelectorAll(".dm-fala.mostrar").forEach((o) => o !== b && o.classList.remove("mostrar"));
   b.textContent = texto;
   b.classList.remove("mostrar");
   void b.offsetWidth;
