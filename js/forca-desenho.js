@@ -49,12 +49,12 @@ const CENARIO_FORCA =
 const HEROI_FORCA =
   '<g class="heroi-corpo">' +
   '<ellipse class="sombra" cx="0" cy="0" rx="17" ry="3.6"/>' +
-  '<image class="pose p-normal" href="img/forca/normal.webp?v=2" x="-21.0" y="-85.3" width="41.8" height="87.5"/>' +
-  '<image class="pose p-preocupado" href="img/forca/preocupado.webp?v=2" x="-20.6" y="-85.3" width="41.4" height="87.5"/>' +
-  '<image class="pose p-assustado" href="img/forca/assustado.webp?v=2" x="-20.6" y="-85.3" width="41.4" height="87.5"/>' +
-  '<image class="pose p-feliz" href="img/forca/feliz.webp?v=2" x="-26.3" y="-85.3" width="54.4" height="87.5"/>' +
-  '<image class="pose p-bravo" href="img/forca/bravo.webp?v=2" x="-24.2" y="-85.3" width="48.4" height="87.5"/>' +
-  '<image class="pose p-tonto" href="img/forca/tonto.webp?v=2" x="-25.9" y="-85.3" width="42.7" height="87.5"/>' +
+  '<image class="pose p-normal" href="img/forca/normal.webp?v=3" x="-21.0" y="-84.2" width="41.8" height="85.3"/>' +
+  '<image class="pose p-preocupado" href="img/forca/preocupado.webp?v=3" x="-20.6" y="-84.2" width="41.4" height="85.3"/>' +
+  '<image class="pose p-assustado" href="img/forca/assustado.webp?v=3" x="-20.6" y="-84.2" width="41.4" height="85.3"/>' +
+  '<image class="pose p-feliz" href="img/forca/feliz.webp?v=3" x="-26.3" y="-84.2" width="54.4" height="85.3"/>' +
+  '<image class="pose p-bravo" href="img/forca/bravo.webp?v=3" x="-24.2" y="-84.2" width="48.4" height="85.3"/>' +
+  '<image class="pose p-tonto" href="img/forca/tonto.webp?v=3" x="-25.9" y="-84.2" width="42.7" height="85.3"/>' +
   "</g>";
 
 const CONFETES =
