@@ -373,7 +373,7 @@ const StopJuiz = (() => {
     }
 
     const daLista = buscarNaLista(cat, k);
-    if (daLista) return { v: "vale", m: "Está na lista do juiz", c: daLista };
+    if (daLista) return { v: "vale", m: "", c: daLista };
 
     let net = null;
     try {
