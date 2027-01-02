@@ -27,8 +27,11 @@ const StopJuiz = (() => {
   // "Isso é comida, não animal" só vale para categorias fechadas, e só usando
   // listas de coisas comuns como prova (nomes, cidades e artistas se misturam
   // demais com tudo).
+  // Em Time, bicho não prova nada: Galo, Peixe, Urubu e Raposa são apelidos de
+  // times, e isso a família decide na votação.
   const ALVOS_CRUZADOS = ["animal", "comida", "cor", "cep", "time"];
   const FONTES_CRUZADAS = ["animal", "comida", "cor", "objeto"];
+  const FONTES_IGNORADAS = { time: ["animal"] };
 
   function chave(texto) {
     return (texto || "")
@@ -86,7 +89,7 @@ const StopJuiz = (() => {
   function cruzado(cat, k) {
     if (!ALVOS_CRUZADOS.includes(cat)) return null;
     for (const outra of FONTES_CRUZADAS) {
-      if (outra === cat) continue;
+      if (outra === cat || (FONTES_IGNORADAS[cat] || []).includes(outra)) continue;
       if (buscarNaLista(outra, k)) return outra;
     }
     return null;
@@ -146,9 +149,9 @@ const StopJuiz = (() => {
   const PALAVRAS_WIKI = {
     time: /\b(clube|time|equipe|agremiacao|franquia|selecao|team|club|franchise|football club)\b/,
     animal:
-      /\b(mamifero|mamiferos|ave|aves|passaro|passaros|peixe|peixes|reptil|repteis|anfibio|anfibios|inseto|insetos|aracnideo|aracnideos|molusco|moluscos|crustaceo|crustaceos|animal|animais|serpente|serpentes|roedor|roedores|felino|felinos|canideo|primata|primatas|cetaceo|marsupial|raca de caes|raca de cao|mammal|bird|fish|reptile|amphibian|insect|rodent|dog breed)\b/,
+      /\b(mamifero|mamiferos|ave|aves|passaro|passaros|peixe|peixes|reptil|repteis|anfibio|anfibios|inseto|insetos|aracnideo|aracnideos|molusco|moluscos|crustaceo|crustaceos|animal|animais|serpente|serpentes|roedor|roedores|felino|felinos|felideo|felideos|canideo|canideos|ursideo|mustelideo|cervideo|bovideo|equideo|primata|primatas|cetaceo|marsupial|raca de caes|raca de cao|mammal|bird|fish|reptile|amphibian|insect|rodent|dog breed|cat|wild cat|dog|snake|frog|shark|whale|lizard|turtle|spider|butterfly)\b/,
     comida:
-      /\b(prato|pratos|alimento|alimentos|fruta|fruto|culinaria|doce|bebida|legume|verdura|hortalica|comida|iguaria|sobremesa|tempero|condimento|especiaria|massa|queijo|salgado|biscoito|bolo|pao|sopa|molho|lanche|dish|food|fruit|dessert|cheese|pastry)\b/,
+      /\b(prato|pratos|alimento|alimentos|fruta|fruto|culinaria|doce|bebida|legume|verdura|hortalica|comida|iguaria|sobremesa|tempero|condimento|especiaria|massa|queijo|salgado|biscoito|bolo|pao|sopa|molho|lanche|ensopado|guisado|cozido|assado|petisco|receita|sanduiche|torta|suco|dish|food|fruit|dessert|cheese|pastry)\b/,
     cor: /\b(cor|cores|tonalidade|matiz|colour|color)\b/,
     cep: /\b(cidade|municipio|pais|estado|capital|provincia|regiao|ilha|continente|bairro|distrito|vila|territorio|nacao|republica|country|city|state|town|municipality|island|province)\b/,
     cantorAtor:
@@ -279,7 +282,7 @@ const StopJuiz = (() => {
       if (achada && !res.confirma) {
         res.confirma = true;
         res.titulo = p.title;
-        res.descricao = "Wikcionário: " + achada.replace(" (Português)", "").toLowerCase();
+        res.descricao = achada.replace(" (Português)", "").toLowerCase();
       }
     });
     return res;

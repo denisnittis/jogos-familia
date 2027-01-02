@@ -128,11 +128,11 @@ const STOP_PALAVRAS = {
 
   sogra:
     "Abelhuda|Abençoada|Abusada|Acolhedora|Adorável|Afetuosa|Agitada|Agradável|Alegre|Altiva|Amável|Amiga|Amorosa|Antipática|Arrogante|Atenciosa|Atrapalhada|Atrevida|Autoritária|Avarenta|Azeda|Azarada|Adorada|Apressada|Animada|Ansiosa|Astuta|Aventureira|" +
-    "Baixinha|Bacana|Bagunceira|Barulhenta|Bela|Birrenta|Boa|Boazinha|Bondosa|Bonita|Brava|Brincalhona|Briguenta|Bruxa|Burra|Bem-humorada|Bocuda|Boba|Bravíssima|" +
+    "Baixinha|Bacana|Barraqueira|Baranga|Bisbilhoteira|Bagunceira|Barulhenta|Bela|Birrenta|Boa|Boazinha|Bondosa|Bonita|Brava|Brincalhona|Briguenta|Bruxa|Burra|Bem-humorada|Bocuda|Boba|Bravíssima|" +
     "Calma|Caprichosa|Carente|Carinhosa|Chata|Charmosa|Chique|Chorona|Ciumenta|Cuidadosa|Curiosa|Corajosa|Cozinheira|Cheirosa|Cabeçuda|Cativante|Cafona|Caridosa|Complicada|Compreensiva|Controladora|Criativa|Cruel|Culta|" +
     "Dedicada|Delicada|Desbocada|Desconfiada|Divertida|Doce|Doida|Dorminhoca|Dramática|Desastrada|Desligada|Distraída|Dengosa|Debochada|Decidida|Detalhista|Difícil|Discreta|Dona de casa|" +
-    "Educada|Elegante|Encrenqueira|Engraçada|Enjoada|Esperta|Estressada|Exagerada|Exigente|Excêntrica|Enxerida|Esquisita|Esnobe|Espaçosa|Estourada|Enrolada|Emotiva|Esforçada|Espalhafatosa|Especial|Extrovertida|" +
-    "Falante|Falsa|Faladeira|Famosa|Fascinante|Feia|Feliz|Fiel|Fina|Fofa|Fofoqueira|Forte|Folgada|Fresca|Fria|Fogosa|Fútil|Furiosa|Formidável|Franca|Fanática|" +
+    "Educada|Elegante|Escandalosa|Encrenqueira|Engraçada|Enjoada|Esperta|Estressada|Exagerada|Exigente|Excêntrica|Enxerida|Esquisita|Esnobe|Espaçosa|Estourada|Enrolada|Emotiva|Esforçada|Espalhafatosa|Especial|Extrovertida|" +
+    "Falante|Falsa|Fuxiqueira|Faladeira|Faladeira|Famosa|Fascinante|Feia|Feliz|Fiel|Fina|Fofa|Fofoqueira|Forte|Folgada|Fresca|Fria|Fogosa|Fútil|Furiosa|Formidável|Franca|Fanática|" +
     "Generosa|Gentil|Gorda|Gulosa|Grossa|Grosseira|Gananciosa|Gastadeira|Gente boa|Gostosa|Grudenta|Graciosa|Gritona|Gaiata|" +
     "Habilidosa|Histérica|Honesta|Humilde|Hilária|Hipócrita|Hospitaleira|Herege|Heroína|" +
     "Idosa|Ignorante|Implicante|Impaciente|Incrível|Inteligente|Interesseira|Intrometida|Irritante|Insuportável|Invejosa|Inocente|Imprevisível|Indecisa|Independente|Inesquecível|Ingênua|Irônica|Irresistível|" +
