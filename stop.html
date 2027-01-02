@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" />
-<link rel="stylesheet" href="css/style.css?v=16" />
+<link rel="stylesheet" href="css/style.css?v=17" />
 <link rel="stylesheet" href="css/bichos.css?v=1" />
 <script>
   if (!localStorage.getItem("ff_user")) {
@@ -53,7 +53,7 @@
 
       <details class="stop-regras">
         <summary>Como se joga</summary>
-        <p>Sorteamos uma letra. Cada um escreve uma palavra com essa letra em cada categoria. Quem preencher tudo pode apertar <b>STOP!</b> e a rodada acaba para todos. Depois, a turma revisa as respostas: resposta só sua vale 10, repetida vale 5, e a que a maioria contestar não vale nada.</p>
+        <p>Sorteamos uma letra. Cada um escreve uma palavra com essa letra em cada categoria. Quem preencher tudo pode apertar <b>STOP!</b> e a rodada acaba para todos. Depois, o <b>juiz automático</b> confere cada resposta: ✅ vale, ❌ não vale (letra errada, categoria errada ou erro de escrita) e 🤔 dúvida. A turma só vota nas dúvidas, e o que a família decidir vira regra da casa. Resposta só sua vale 10, repetida vale 5.</p>
       </details>
     </div>
 
@@ -132,7 +132,7 @@
     <div id="areaContestacao" style="display: none">
       <div class="stop-painel-topo stop-painel-topo-baixo">
         <img class="placa placa-media host-bicho" data-pose="pensando" src="img/bichos/agnes-pensando.webp?v=3" alt="" />
-        <div class="stop-balao stop-balao-curto">Alguma resposta não vale? Toque em <b>Contestar</b>. Se a maioria concordar, ela não pontua.</div>
+        <div class="stop-balao stop-balao-curto" id="balaoContestacao">O juiz está conferindo as respostas...</div>
         <div class="stop-relogio stop-relogio-pequeno">
           <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="fundo" cx="50" cy="50" r="44"/><circle class="progresso" id="contestacaoProgresso" cx="50" cy="50" r="44"/></svg>
           <span class="stop-timer" id="contestacaoTimer">1:00</span>
@@ -185,7 +185,9 @@
 <script src="js/online.js?v=2"></script>
 <script src="js/sons.js?v=1"></script>
 <script src="js/bichos.js?v=2"></script>
-<script src="js/stop.js?v=5"></script>
+<script src="js/stop-palavras.js?v=1"></script>
+<script src="js/stop-juiz.js?v=1"></script>
+<script src="js/stop.js?v=6"></script>
 <script>
   document.getElementById("btnSair").addEventListener("click", logout);
 </script>

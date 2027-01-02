@@ -117,6 +117,12 @@ const SUGESTOES = {
 const DURACAO_PADRAO_MIN = 2;
 const CONTESTACAO_MS = 60 * 1000;
 const STOP_AVISO_MS = 3000; // depois do STOP!, 3 segundos até travar para todos
+// Regras da casa: o que a família decidiu na votação das dúvidas, por categoria.
+// Fica em salas/ porque as regras do Firebase só liberam escrita ali.
+const CAMINHO_REGRAS = "salas/stop-regras";
+// Se o juiz de alguém não chegar (saiu da sala, sem internet), quem criou a
+// sala julga por ele depois desse tempo, e a votação fica liberada.
+const JUIZ_ESPERA_MS = 12 * 1000;
 
 let salaAtual = null; // { id }
 let rodadaAtual = null; // id da rodada mostrada (muda a cada letra)
@@ -131,6 +137,9 @@ let contestacaoTerminaEmAtual = null;
 let stopMostradoNaRodada = null;
 let ultimoSegundoTocado = null;
 let resultadoMostrado = null;
+const julgamentosIniciados = new Set(); // "rodada|nome" já mandados pro juiz
+let salaContestacao = null; // última sala vista na contestação (para re-renderizar)
+let juizLiberouVotoNaFase = null;
 
 const areaLobby = document.getElementById("areaLobby");
 const areaEspera = document.getElementById("areaEspera");
@@ -428,6 +437,8 @@ function sortearNovaRodada(sala) {
     trocaLetraClaim: false,
     contestacaoAberta: false,
     contestacoes: null,
+    aceites: null,
+    juiz: null,
     contestacaoTerminaEm: null,
     prontosContestacao: null,
     resultadoCalculado: false,
@@ -707,7 +718,105 @@ function travarEEnviar() {
 
 function enviarRespostas() {
   if (!salaAtual) return;
-  return refSala(JOGO, salaAtual.id).child(`respostas/${getUser()}`).set(respostasLocais);
+  const eu = getUser();
+  const copia = Object.assign({}, respostasLocais);
+  const rodada = rodadaAtual;
+  const letra = letraAtual;
+  return refSala(JOGO, salaAtual.id)
+    .child(`respostas/${eu}`)
+    .set(respostasLocais)
+    .then(() => julgarRespostasDe(eu, rodada, letra, copia));
+}
+
+/* ========================================================================
+   JUIZ AUTOMÁTICO (js/stop-juiz.js)
+   Cada jogador julga as próprias respostas assim que a rodada trava e grava
+   o veredito em juiz/{nome}/{categoria} = { v, m, c }.
+   ======================================================================== */
+
+function carregarRegrasDaCasa() {
+  return db
+    .ref(CAMINHO_REGRAS)
+    .once("value")
+    .then((snap) => snap.val() || {})
+    .catch(() => ({}));
+}
+
+async function julgarRespostasDe(nome, rodada, letra, respostas) {
+  if (!salaAtual || typeof StopJuiz === "undefined") return;
+  const marca = `${rodada}|${nome}`;
+  if (julgamentosIniciados.has(marca)) return;
+  julgamentosIniciados.add(marca);
+  const salaId = salaAtual.id;
+
+  const regras = await carregarRegrasDaCasa();
+  const vereditos = { _feito: true };
+  await Promise.all(
+    CATEGORIAS.map(async (categoria) => {
+      const texto = (respostas && respostas[categoria.id]) || "";
+      if (!texto.trim()) return;
+      try {
+        const r = await StopJuiz.julgar(categoria.id, letra, texto, regras[categoria.id] || {});
+        if (r) vereditos[categoria.id] = { v: r.v, m: r.m || "", c: r.c || null };
+      } catch (e) {
+        vereditos[categoria.id] = { v: "duvida", m: "O juiz se atrapalhou com essa", c: null };
+      }
+    })
+  );
+
+  // só grava se ainda for a mesma rodada (alguém pode ter sorteado outra letra)
+  const snap = await refSala(JOGO, salaId).once("value");
+  const sala = snap.val();
+  if (!sala || (sala.rodadaId || sala.terminaEm) !== rodada) return;
+  if (sala.juiz && sala.juiz[nome] && sala.juiz[nome]._feito) return;
+  await refSala(JOGO, salaId).child(`juiz/${nome}`).set(vereditos);
+}
+
+// Chamado a cada atualização da contestação: garante que as minhas respostas
+// foram julgadas (se recarreguei a página, por exemplo) e, se eu criei a sala,
+// julga quem sumiu sem mandar o juiz.
+function garantirJuiz(sala) {
+  const eu = getUser();
+  const rodada = sala.rodadaId || sala.terminaEm;
+  const respostas = sala.respostas || {};
+  const juiz = sala.juiz || {};
+  if (respostas[eu] && !(juiz[eu] && juiz[eu]._feito)) {
+    julgarRespostasDe(eu, rodada, sala.letra, respostas[eu]);
+  }
+  const inicio = (sala.contestacaoTerminaEm || 0) - CONTESTACAO_MS;
+  if (sala.criadoPor === eu && Date.now() - inicio > JUIZ_ESPERA_MS) {
+    Object.keys(respostas).forEach((nome) => {
+      if (nome !== eu && !(juiz[nome] && juiz[nome]._feito)) {
+        julgarRespostasDe(nome, rodada, sala.letra, respostas[nome]);
+      }
+    });
+  }
+}
+
+function vereditoDe(sala, nome, categoriaId) {
+  const doJogador = sala.juiz && sala.juiz[nome];
+  if (!doJogador || !doJogador._feito) return null;
+  return doJogador[categoriaId] || { v: "duvida", m: "" };
+}
+
+function contarVotos(sala, categoriaId, nome) {
+  const nao = Object.keys((sala.contestacoes && sala.contestacoes[categoriaId] && sala.contestacoes[categoriaId][nome]) || {});
+  const sim = Object.keys((sala.aceites && sala.aceites[categoriaId] && sala.aceites[categoriaId][nome]) || {});
+  return { sim: sim.filter((n) => n !== nome), nao: nao.filter((n) => n !== nome) };
+}
+
+function htmlVeredito(veredito, resposta, aguardando) {
+  if (aguardando) return '<span class="stop-juiz stop-juiz-esperando">⏳ O juiz está conferindo...</span>';
+  if (!veredito) return "";
+  const rotulo = { vale: "✅ Vale", nao: "❌ Não vale", duvida: "🤔 Dúvida" }[veredito.v] || "🤔 Dúvida";
+  let detalhe = veredito.m || "";
+  if (veredito.v === "vale" && veredito.c && StopJuiz.chave(veredito.c) !== StopJuiz.chave(resposta)) {
+    detalhe = `${veredito.c}${detalhe ? " · " + detalhe : ""}`;
+  }
+  return (
+    `<span class="stop-juiz stop-juiz-${veredito.v}"><b>${rotulo}</b>` +
+    `${detalhe ? `<span>${escaparHtml(detalhe)}</span>` : ""}</span>`
+  );
 }
 
 /* ---- o botão STOP! ---- */
@@ -779,11 +888,14 @@ function tentarAbrirContestacao() {
 }
 
 function iniciarOuAtualizarContestacao(sala) {
+  salaContestacao = sala;
+  garantirJuiz(sala);
   renderizarTabelaContestacao(sala);
   atualizarProntosContestacao(sala);
   if (sala.contestacaoTerminaEm === contestacaoTerminaEmAtual) return;
 
   contestacaoTerminaEmAtual = sala.contestacaoTerminaEm;
+  juizLiberouVotoNaFase = null;
   pararTimer();
   const faseLocal = sala.contestacaoTerminaEm;
   tickTimerContestacao(faseLocal);
@@ -843,9 +955,12 @@ function renderizarTabelaContestacao(sala) {
   const eu = getUser();
   const jogadores = Object.keys(sala.jogadores || {});
   const respostas = sala.respostas || {};
-  const contestacoes = sala.contestacoes || {};
   const letra = sala.letra;
   const el = document.getElementById("tabelaContestacao");
+  const inicio = (sala.contestacaoTerminaEm || 0) - CONTESTACAO_MS;
+  const esperouDemais = Date.now() - inicio > JUIZ_ESPERA_MS;
+  let duvidas = 0;
+  let esperando = 0;
 
   let html = "";
   CATEGORIAS.forEach((categoria) => {
@@ -857,22 +972,37 @@ function renderizarTabelaContestacao(sala) {
     );
     jogadores.forEach((nome) => {
       const resposta = ((respostas[nome] && respostas[nome][categoria.id]) || "").trim();
-      const votos = (contestacoes[categoria.id] && contestacoes[categoria.id][nome]) || {};
-      const numVotos = Object.keys(votos).length;
       const letraErrada = resposta && normalizar(resposta).charAt(0) !== letra;
+      let veredito = resposta ? vereditoDe(sala, nome, categoria.id) : null;
+      if (letraErrada) veredito = { v: "nao", m: `Não começa com ${letra}` };
+      const aguardando = resposta && !veredito;
+      const votavel = resposta && ((veredito && veredito.v === "duvida") || (aguardando && esperouDemais));
+      if (resposta && veredito && veredito.v === "duvida") duvidas++;
+      if (aguardando) esperando++;
+      const votos = contarVotos(sala, categoria.id, nome);
+
       const classes = ["stop-revisao-linha"];
       if (!resposta) classes.push("vazia");
       if (letraErrada) classes.push("letra-errada");
-      if (numVotos) classes.push("contestada");
+      if (veredito) classes.push("juiz-" + veredito.v);
 
       html += `<div class="${classes.join(" ")}">${htmlAvatar(nome, "mini")}`;
-      html += `<span class="stop-revisao-resposta">${resposta ? escaparHtml(resposta) : "(em branco)"}</span>`;
-      if (numVotos) html += `<span class="stop-contagem-contestacao">${numVotos}✋</span>`;
-      if (nome === eu) {
+      html += `<div class="stop-revisao-corpo"><span class="stop-revisao-resposta">${resposta ? escaparHtml(resposta) : "(em branco)"}</span>`;
+      if (resposta) html += htmlVeredito(veredito, resposta, aguardando);
+      html += "</div>";
+      if (votavel) {
+        if (nome === eu) {
+          html += `<span class="stop-placar-votos" title="Votos da família">👍${votos.sim.length} 👎${votos.nao.length}</span>`;
+        } else {
+          const meuVoto = votos.sim.includes(eu) ? "sim" : votos.nao.includes(eu) ? "nao" : "";
+          html +=
+            `<span class="stop-votar">` +
+            `<button type="button" class="btn-votar sim ${meuVoto === "sim" ? "marcado" : ""}" data-categoria="${categoria.id}" data-autor="${escaparHtml(nome)}" data-voto="sim" title="Vale">👍<small>${votos.sim.length || ""}</small></button>` +
+            `<button type="button" class="btn-votar nao ${meuVoto === "nao" ? "marcado" : ""}" data-categoria="${categoria.id}" data-autor="${escaparHtml(nome)}" data-voto="nao" title="Não vale">👎<small>${votos.nao.length || ""}</small></button>` +
+            `</span>`;
+        }
+      } else if (nome === eu && resposta) {
         html += '<span class="stop-sua-resposta">você</span>';
-      } else if (resposta) {
-        const euContestei = !!votos[eu];
-        html += `<button type="button" class="btn-contestar ${euContestei ? "contestada-por-mim" : ""}" data-categoria="${categoria.id}" data-autor="${escaparHtml(nome)}">${euContestei ? "Contestada" : "Contestar"}</button>`;
       }
       html += "</div>";
     });
@@ -880,25 +1010,40 @@ function renderizarTabelaContestacao(sala) {
   });
   el.innerHTML = html;
 
-  el.querySelectorAll(".btn-contestar").forEach((btn) => {
+  const balao = document.getElementById("balaoContestacao");
+  if (balao) {
+    balao.innerHTML = esperando
+      ? "O juiz está conferindo as respostas..."
+      : duvidas
+        ? `O juiz conferiu tudo. ${duvidas === 1 ? "Sobrou <b>1 dúvida</b>" : `Sobraram <b>${duvidas} dúvidas</b>`}: votem 👍 ou 👎. A decisão vira regra da casa.`
+        : "O juiz conferiu tudo e não sobrou dúvida! Toque em <b>Terminei de revisar</b>.";
+  }
+
+  el.querySelectorAll(".btn-votar").forEach((btn) => {
     btn.addEventListener("click", () => {
       tocar("clique");
-      alternarContestacao(btn.dataset.categoria, btn.dataset.autor);
+      votarDuvida(btn.dataset.categoria, btn.dataset.autor, btn.dataset.voto);
     });
   });
 }
 
-function alternarContestacao(categoriaId, nomeAutor) {
+// 👍 grava em aceites/{cat}/{autor}/{eu}, 👎 em contestacoes/{cat}/{autor}/{eu}.
+// Tocar de novo no mesmo voto tira o voto.
+function votarDuvida(categoriaId, nomeAutor, voto) {
   if (!salaAtual) return;
   const eu = getUser();
-  if (eu === nomeAutor) return; // não pode contestar a própria resposta
-
-  const ref = refSala(JOGO, salaAtual.id).child(`contestacoes/${categoriaId}/${nomeAutor}/${eu}`);
-  ref.once("value").then((snap) => {
+  if (eu === nomeAutor) return; // não pode votar na própria resposta
+  const sala = refSala(JOGO, salaAtual.id);
+  const refSim = sala.child(`aceites/${categoriaId}/${nomeAutor}/${eu}`);
+  const refNao = sala.child(`contestacoes/${categoriaId}/${nomeAutor}/${eu}`);
+  const alvo = voto === "sim" ? refSim : refNao;
+  const outro = voto === "sim" ? refNao : refSim;
+  alvo.once("value").then((snap) => {
     if (snap.exists()) {
-      ref.remove();
+      alvo.remove();
     } else {
-      ref.set(true);
+      alvo.set(true);
+      outro.remove();
     }
   });
 }
@@ -910,6 +1055,13 @@ function tickTimerContestacao(faseLocal) {
   const elTimer = document.getElementById("contestacaoTimer");
   const anel = document.getElementById("contestacaoProgresso");
   anel.style.strokeDashoffset = String(276.5 * (1 - Math.max(0, Math.min(1, restante / CONTESTACAO_MS))));
+
+  // passou o tempo de espera do juiz: libera o voto nas respostas sem veredito
+  if (salaContestacao && juizLiberouVotoNaFase !== faseLocal && CONTESTACAO_MS - restante > JUIZ_ESPERA_MS) {
+    juizLiberouVotoNaFase = faseLocal;
+    garantirJuiz(salaContestacao);
+    renderizarTabelaContestacao(salaContestacao);
+  }
 
   if (restante <= 0) {
     elTimer.textContent = "0:00";
@@ -964,39 +1116,53 @@ function calcularEGravarResultado(sala) {
   const letra = sala.letra;
   const jogadores = Object.keys(sala.jogadores || {});
   const respostas = sala.respostas || {};
-  const contestacoes = sala.contestacoes || {};
   const outros = jogadores.length - 1;
 
   const porCategoria = {};
   const pontuacaoRodada = {};
+  const novasRegras = {};
   jogadores.forEach((nome) => (pontuacaoRodada[nome] = 0));
 
   CATEGORIAS.forEach((categoria) => {
-    const valoresPorJogador = {};
-    const contestadaPorJogador = {};
-    jogadores.forEach((nome) => {
-      const bruto = (respostas[nome] && respostas[nome][categoria.id]) || "";
-      valoresPorJogador[nome] = normalizar(bruto);
-
-      const votos = (contestacoes[categoria.id] && contestacoes[categoria.id][nome]) || {};
-      const numVotos = Object.keys(votos).length;
-      // maioria estrita dos OUTROS jogadores (sem contar o autor da resposta)
-      contestadaPorJogador[nome] = outros > 0 && numVotos * 2 > outros;
-    });
-
     const grupos = {};
+    const info = {};
     jogadores.forEach((nome) => {
-      const valor = valoresPorJogador[nome];
-      const comecaComLetra = valor.length > 0 && valor.charAt(0) === letra;
-      const valido = comecaComLetra && !contestadaPorJogador[nome];
+      const bruto = ((respostas[nome] && respostas[nome][categoria.id]) || "").trim();
+      const chaveResp = StopJuiz.chave(bruto);
+      const comecaComLetra = bruto !== "" && normalizar(bruto).charAt(0) === letra;
+      let veredito = bruto ? vereditoDe(sala, nome, categoria.id) || { v: "duvida", m: "" } : null;
+      if (bruto && !comecaComLetra) veredito = { v: "nao", m: `Não começa com ${letra}` };
+
+      let valido = false;
+      let decisao = "";
+      let chaveGrupo = chaveResp;
+      if (veredito && veredito.v === "vale") {
+        valido = true;
+        decisao = "juiz";
+        if (veredito.c) chaveGrupo = StopJuiz.chave(veredito.c);
+      } else if (veredito && veredito.v === "duvida") {
+        // dúvida: a família decide. Empate ou ninguém votou: vale (benefício da dúvida).
+        const votos = contarVotos(sala, categoria.id, nome);
+        valido = votos.nao.length <= votos.sim.length;
+        const votaram = votos.sim.length + votos.nao.length;
+        decisao = votaram ? (valido ? "familia-sim" : "familia-nao") : "sem-voto";
+        // vira regra da casa quando a maioria dos outros votou e não empatou
+        if (votaram * 2 > outros && votos.sim.length !== votos.nao.length && chaveResp) {
+          novasRegras[`${categoria.id}/${chaveResp}`] = { v: valido, texto: bruto, por: nome, em: Date.now() };
+        }
+      } else if (veredito) {
+        decisao = "juiz";
+      }
+
+      info[nome] = { bruto, veredito, decisao };
       if (!valido) return;
-      if (!grupos[valor]) grupos[valor] = [];
-      grupos[valor].push(nome);
+      if (!grupos[chaveGrupo]) grupos[chaveGrupo] = [];
+      grupos[chaveGrupo].push(nome);
     });
 
     const pontosDoJogador = {};
-    Object.keys(grupos).forEach((valor) => {
-      const membros = grupos[valor];
+    Object.keys(grupos).forEach((k) => {
+      const membros = grupos[k];
       const pontos = membros.length === 1 ? 10 : 5;
       membros.forEach((nome) => (pontosDoJogador[nome] = pontos));
     });
@@ -1004,14 +1170,18 @@ function calcularEGravarResultado(sala) {
     porCategoria[categoria.id] = {};
     jogadores.forEach((nome) => {
       const pontos = pontosDoJogador[nome] || 0;
+      const i = info[nome];
       porCategoria[categoria.id][nome] = {
-        resposta: ((respostas[nome] && respostas[nome][categoria.id]) || "").trim(),
+        resposta: i.bruto,
         pontos,
-        contestada: contestadaPorJogador[nome],
+        juiz: i.veredito ? { v: i.veredito.v, m: i.veredito.m || "", c: i.veredito.c || null } : null,
+        decisao: i.decisao,
       };
       pontuacaoRodada[nome] += pontos;
     });
   });
+
+  if (Object.keys(novasRegras).length) db.ref(CAMINHO_REGRAS).update(novasRegras);
 
   refSala(JOGO, salaAtual.id)
     .update({
@@ -1025,6 +1195,18 @@ function calcularEGravarResultado(sala) {
           .transaction((v) => (v || 0) + pontuacaoRodada[nome]);
       });
     });
+}
+
+// Texto curto debaixo da resposta na tela de resultado.
+function htmlMotivoResultado(info) {
+  if (!info.resposta) return "";
+  const j = info.juiz;
+  if (info.decisao === "familia-sim") return '<span class="stop-juiz stop-juiz-vale"><b>👍 A família aceitou</b></span>';
+  if (info.decisao === "familia-nao") return '<span class="stop-juiz stop-juiz-nao"><b>👎 A família recusou</b></span>';
+  if (info.decisao === "sem-voto") return '<span class="stop-juiz stop-juiz-duvida"><b>🤔 Ninguém votou: valeu</b></span>';
+  if (info.contestada) return '<span class="stop-juiz stop-juiz-nao"><b>Contestada</b></span>';
+  if (!j) return "";
+  return htmlVeredito(j, info.resposta, false);
 }
 
 function renderizarResultado(sala) {
@@ -1065,8 +1247,8 @@ function renderizarResultado(sala) {
       const classe = info.pontos === 10 ? "p10" : info.pontos === 5 ? "p5" : "p0";
       html +=
         `<div class="stop-revisao-linha ${classe}">${htmlAvatar(nome, "mini")}` +
-        `<span class="stop-revisao-resposta">${info.resposta ? escaparHtml(info.resposta) : "(em branco)"}` +
-        `${info.contestada ? '<small class="stop-tag-contestada">contestada</small>' : ""}</span>` +
+        `<div class="stop-revisao-corpo"><span class="stop-revisao-resposta">${info.resposta ? escaparHtml(info.resposta) : "(em branco)"}</span>` +
+        `${htmlMotivoResultado(info)}</div>` +
         `<span class="stop-pontos">+${info.pontos}</span></div>`;
     });
     html += "</div>";

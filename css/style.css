@@ -2685,7 +2685,39 @@ h1, h2, h3, h4,
   background: #fff;
   margin-top: 4px;
 }
+.stop-revisao-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .stop-revisao-resposta { flex: 1; min-width: 0; font-weight: 800; color: #16357a; overflow-wrap: anywhere; }
+/* juiz automático */
+.stop-juiz { font-size: 0.74rem; font-weight: 700; line-height: 1.25; color: #5c6b94; overflow-wrap: anywhere; }
+.stop-juiz b { font-weight: 900; margin-right: 4px; }
+.stop-juiz-vale b { color: #2b8a3e; }
+.stop-juiz-nao b { color: #c92a2a; }
+.stop-juiz-duvida b { color: #a06a00; }
+.stop-juiz-esperando { color: #6b7aa6; font-style: italic; animation: juiz-pisca 1.2s ease-in-out infinite; }
+@keyframes juiz-pisca { 50% { opacity: .45; } }
+.stop-revisao-linha.juiz-vale { background: #f0fbf2; }
+.stop-revisao-linha.juiz-nao { background: #fff3f3; }
+.stop-revisao-linha.juiz-duvida { background: #fff9db; box-shadow: inset 0 0 0 2px #ffe066; }
+.stop-revisao-linha.juiz-nao:not(.letra-errada) .stop-revisao-resposta { color: #a23a3a; }
+.stop-votar { display: flex; gap: 4px; flex-shrink: 0; }
+.btn-votar {
+  border: 2px solid #dbe5ff;
+  background: #fff;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  transition: transform .1s;
+}
+.btn-votar small { font-size: 0.72rem; font-weight: 900; color: #16357a; min-width: 0; }
+.btn-votar:active { transform: scale(.92); }
+.btn-votar.sim.marcado { background: #d3f9d8; border-color: #51cf66; }
+.btn-votar.nao.marcado { background: #ffe3e3; border-color: #ff6b6b; }
+.stop-placar-votos { font-size: 0.78rem; font-weight: 900; color: #6b7aa6; flex-shrink: 0; }
 .stop-revisao-linha.vazia .stop-revisao-resposta { color: #aab4d4; font-weight: 700; font-style: italic; }
 .stop-revisao-linha.letra-errada .stop-revisao-resposta { color: #c92a2a; text-decoration: line-through; }
 .stop-revisao-linha.contestada { background: #fff4e6; }
